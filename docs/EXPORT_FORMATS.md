@@ -16,6 +16,8 @@ PNG dimensions must be calculated from the matrix order, not fixed to one canvas
 
 Exports must be generated from the repository's stored R, Q and A data, never from reconstructed or placeholder values. Before export, verify that A = n × (R − 1) + Q and that the selected matrix exists for the requested rank. Keep the original matrix values unchanged in every format.
 
-## Current implementation status
+## Source archive and implementation status
 
-This specification is accepted. The repository currently contains archive-audit reports and rank metadata, but the original R, Q and A matrix arrays have not yet been ingested into the repository. Therefore actual matrix exports cannot be enabled honestly until source-matrix ingestion is complete and the committed data is re-audited.
+The source archive `Approved Matrices.zip` has already been supplied by the project owner and is available as the source of truth. It contains 26 Excel workbooks for the approved ranks, with the original R, Q and final A matrices. The archive has already passed the independent audit (26/26 workbooks; 468/468 checks).
+
+The distinction is that the archive has been supplied and audited, but its source matrices have not yet been ingested into the GitHub repository. The export engine must ingest these exact workbook values without modification, then re-audit the committed data before enabling downloads. Do not ask the owner to upload the archive again.
