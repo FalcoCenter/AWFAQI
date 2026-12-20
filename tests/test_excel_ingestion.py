@@ -43,3 +43,31 @@ def test_import_rejects_missing_matrix_sheet(tmp_path):
 
     with pytest.raises(ValueError, match="Could not find"):
         load_excel_candidate(path, order=4)
+
+
+def test_import_supports_n_sheet_and_explicit_matrix_origins(tmp_path):
+    path = tmp_path / "archive_style.xlsx"
+    workbook = Workbook()
+    workbook.remove(workbook.active)
+    matrices = {
+        "R4": [[1, 2, 3, 4], [3, 4, 1, 2], [2, 1, 4, 3], [4, 3, 2, 1]],
+        "Q4": [[1, 2, 3, 4], [2, 1, 4, 3], [3, 4, 1, 2], [4, 3, 2, 1]],
+        "N4": [[1, 6, 11, 16], [10, 13, 4, 7], [7, 4, 13, 10], [16, 11, 6, 1]],
+    }
+    for name, matrix in matrices.items():
+        ws = workbook.create_sheet(name)
+        ws.append([f"{name} title"])
+        ws.append(["index", 1, 2, 3, 4])
+        for index, row in enumerate(matrix, start=1):
+            ws.append([index, *row])
+    workbook.save(path)
+
+    candidate, report = load_excel_candidate(
+        path,
+        order=4,
+        matrix_origins={"R": (3, 2), "Q": (3, 2), "A": (3, 2)},
+    )
+    assert candidate.r_matrix == matrices["R4"]
+    assert candidate.q_matrix == matrices["Q4"]
+    assert candidate.a_matrix == matrices["N4"]
+    assert report.checks["A_formula"] is True
