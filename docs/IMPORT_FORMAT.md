@@ -52,3 +52,27 @@ candidate, report = load_excel_candidate(
     },
 )
 ```
+
+
+## Import the complete approved archive
+
+The repository now includes `data/source_workbooks.json`, which records each
+workbook's SHA-256, exact R/Q/A worksheet names, and 1-based matrix origin.
+This matters because the source archive uses more than one naming convention
+for the final matrix (including `A{n}`, `A{n}_Final`, and `N{n}`) and some
+large worksheets omit their declared dimensions.
+
+Run the batch importer from the repository root:
+
+```bash
+python tools/import_archive.py "/path/to/Approved Matrices.zip"
+```
+
+The importer verifies the archive hash and each workbook hash, imports the
+three matrices at their recorded coordinates, and recomputes all 18 checks.
+It stages all 26 JSON payloads and publishes them only after every workbook
+passes. Output files are written to `data/matrices/n{n}.json`.
+
+A passing import is still distinct from repository approval. Review and commit
+the generated source payloads, then create explicit approval records through
+the approval gate.
