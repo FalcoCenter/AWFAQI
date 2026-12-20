@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "order": 20,
+  "status": "independently_verified_candidate",
+  "source_file": "MagicSquare_20x20_verified_candidate.xlsx",
+  "source_location": "User personal Library",
+  "construction": "Direct product 20 = 4 × 5",
+  "constants": {
+    "R_line_sum": 210,
+    "Q_line_sum": 210,
+    "A_magic_constant": 4010
+  },
+  "audit": {
+    "checks_total": 14,
+    "passed": 14,
+    "failed": 0,
+    "checks": {
+      "R_rows_are_permutations": true,
+      "R_columns_are_permutations": true,
+      "R_main_diagonal_is_permutation": true,
+      "R_anti_diagonal_is_permutation": true,
+      "Q_values_in_range": true,
+      "Q_rows_columns_and_both_diagonals_sum_to_210": true,
+      "Q_values_1_to_20_once_within_each_rank": true,
+      "all_RQ_pairs_unique": true,
+      "A_matches_merge_formula": true,
+      "A_contains_1_to_400_once": true,
+      "A_row_sums_4010": true,
+      "A_column_sums_4010": true,
+      "A_main_diagonal_sum_4010": true,
+      "A_anti_diagonal_sum_4010": true
+    }
+  },
+  "verification_note": "R, Q and A worksheets were loaded and all listed checks were recomputed independently. Source workbook retained unchanged; raw workbook has not yet been copied into this Git repository."
+}
