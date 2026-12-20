@@ -18,48 +18,64 @@ Q4 = [
 ]
 
 
-def candidate():
-    return Candidate(
-        candidate_id="test-4x4",
-        order=4,
-        r_matrix=R4,
-        q_matrix=Q4,
-        source_kind="manual",
-        method="unit-test",
-    )
+def candidate(**overrides):
+    values = {
+        "candidate_id": "test-4x4",
+        "order": 4,
+        "r_matrix": R4,
+        "q_matrix": Q4,
+        "source_kind": "manual",
+        "method": "unit-test",
+    }
+    values.update(overrides)
+    return Candidate(**values)
 
 
 def test_evaluation_never_auto_approves():
     item = candidate()
     report = evaluate_candidate(item)
-    assert report.passed is item.audit["passed"]
-    assert item.status in {"audited_pass", "audited_fail"}
+    assert item.status == "audited_fail"  # This fixture is deliberately not an approved square.
+    assert report.passed is False
+    assert item.audit["passed"] is False
     assert item.approval_status == "not_submitted"
+    assert len(item.audit["checks"]) == 18
 
 
-def test_approval_requires_passing_audit():
+def test_order_mismatch_is_reported_without_crashing():
+    item = candidate(order=5)
+    report = evaluate_candidate(item)
+    assert item.status == "audited_fail"
+    assert report.checks["candidate_order"] is False
+    assert any("order" in message.lower() for message in report.errors)
+
+
+def test_malformed_q_shape_is_reported_without_crashing():
+    item = candidate(q_matrix=[[1, 2], [3, 4]])
+    report = evaluate_candidate(item)
+    assert item.status == "audited_fail"
+    assert report.checks["square_shapes"] is False
+    assert item.audit["content_sha256"]
+
+
+def test_approval_rejects_failed_audit():
     item = candidate()
     evaluate_candidate(item)
-    if item.status != "audited_pass":
-        with pytest.raises(ValueError):
-            approve_candidate(item, approved_by="test", repository_source_ingested=True)
-    else:
-        record = approve_candidate(item, approved_by="test", repository_source_ingested=True)
-        assert record.audit_passed
-        assert record.repository_source_ingested
+    with pytest.raises(ValueError, match="passing audit"):
+        approve_candidate(item, approved_by="test", repository_source_ingested=True)
 
 
-def test_approval_requires_repository_ingestion():
+def test_approval_requires_repository_ingestion_for_a_passing_candidate():
+    # Approval is tested with a controlled, explicit passing audit state.
     item = candidate()
-    evaluate_candidate(item)
-    if item.status == "audited_pass":
-        with pytest.raises(ValueError, match="ingestion"):
-            approve_candidate(item, approved_by="test", repository_source_ingested=False)
+    item.status = "audited_pass"
+    item.audit = {"passed": True}
+    with pytest.raises(ValueError, match="ingestion"):
+        approve_candidate(item, approved_by="test", repository_source_ingested=False)
 
 
 def test_approval_requires_identity():
     item = candidate()
-    evaluate_candidate(item)
-    if item.status == "audited_pass":
-        with pytest.raises(ValueError, match="approved_by"):
-            approve_candidate(item, approved_by=" ", repository_source_ingested=True)
+    item.status = "audited_pass"
+    item.audit = {"passed": True}
+    with pytest.raises(ValueError, match="approved_by"):
+        approve_candidate(item, approved_by=" ", repository_source_ingested=True)
