@@ -1,38 +1,43 @@
 {
   "schema_version": 1,
   "order": 100,
-  "status": "independently_verified_source_artifact",
-  "source_file": "MagicSquare_100x100_Composite_10x10.xlsx",
-  "source_location": "User personal Library",
-  "construction": "10x10 block composition into 100x100, followed by A = 100 * (R - 1) + Q",
+  "status": "passed_independent_archive_audit",
+  "source_archive": "Approved Matrices.zip",
+  "source_file": "100x100.xlsx",
+  "source_sheets": {
+    "R": "R100",
+    "Q": "Q100",
+    "A": "A100"
+  },
   "constants": {
     "R_line_sum": 5050,
     "Q_line_sum": 5050,
     "A_magic_constant": 500050
   },
   "audit": {
-    "checks_total": 17,
-    "passed": 17,
+    "checks_total": 18,
+    "passed": 18,
     "failed": 0,
     "checks": {
-      "R_rows_are_permutations_1_to_100": true,
-      "R_columns_are_permutations_1_to_100": true,
-      "R_main_diagonal_is_permutation_1_to_100": true,
-      "R_anti_diagonal_is_permutation_1_to_100": true,
-      "Q_values_in_range_1_to_100": true,
-      "Q_row_sums_5050": true,
-      "Q_column_sums_5050": true,
-      "Q_main_diagonal_sum_5050": true,
-      "Q_anti_diagonal_sum_5050": true,
-      "each_R_rank_has_Q_values_1_to_100_once": true,
-      "all_RQ_pairs_unique": true,
-      "A_matches_merge_formula": true,
-      "A_contains_1_to_10000_exactly_once": true,
-      "A_row_sums_500050": true,
-      "A_column_sums_500050": true,
-      "A_main_diagonal_sum_500050": true,
-      "A_anti_diagonal_sum_500050": true
+      "R_rows_permutations": true,
+      "R_columns_permutations": true,
+      "R_main_diagonal_permutation": true,
+      "R_anti_diagonal_permutation": true,
+      "Q_range": true,
+      "Q_rows_sum": true,
+      "Q_columns_sum": true,
+      "Q_main_diagonal_sum": true,
+      "Q_anti_diagonal_sum": true,
+      "Q_each_rank_positions": true,
+      "RQ_pairs_unique": true,
+      "A_formula": true,
+      "A_normal": true,
+      "A_rows_magic": true,
+      "A_columns_magic": true,
+      "A_main_diagonal_magic": true,
+      "A_anti_diagonal_magic": true,
+      "A_rank_line_distinct": true
     }
   },
-  "verification_note": "Recomputed independently from the R100, Q100 and A100 worksheets. This report verifies the source artifact; the workbook itself has not yet been copied into this Git repository."
+  "verification_note": "All 18 checks were recomputed from the workbook matrices in the uploaded source archive. Original workbook bytes are not yet committed into this repository."
 }
