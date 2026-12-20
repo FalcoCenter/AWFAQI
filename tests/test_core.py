@@ -44,3 +44,27 @@ def test_tampered_a_is_rejected():
     report = audit_matrices(R6, Q6, a)
     assert not report.passed
     assert report.checks["A_matches_RQ"] is False
+
+def test_audit_reports_all_18_explicit_checks():
+    report = audit_matrices(R6, Q6)
+    assert len(report.checks) == 18
+    assert report.passed
+
+
+def test_non_integer_source_values_are_rejected():
+    r = [row[:] for row in R6]
+    r[0][0] = 1.5
+    report = audit_matrices(r, Q6)
+    assert not report.passed
+    assert report.checks["integer_source_values"] is False
+
+
+def test_rank_repetition_in_a_line_is_rejected():
+    r = [row[:] for row in R6]
+    q = [row[:] for row in Q6]
+    # Corrupt A directly while preserving its dimensions.
+    a = build_a(r, q)
+    a[0][0] = a[0][1]
+    report = audit_matrices(r, q, a)
+    assert not report.passed
+    assert report.checks["A_rank_line_distinct"] is False
