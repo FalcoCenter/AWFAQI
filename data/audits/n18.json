@@ -1,39 +1,43 @@
 {
   "schema_version": 1,
   "order": 18,
-  "status": "independently_verified_source_artifact",
-  "source_files": [
-    "R_solution.json",
-    "Q_solution.json",
-    "A_final.json",
-    "Rank18x18_V4_Official_Record.csv"
-  ],
-  "source_location": "User personal Library",
+  "status": "passed_independent_archive_audit",
+  "source_archive": "Approved Matrices.zip",
+  "source_file": "18x18.xlsx",
+  "source_sheets": {
+    "R": "R18",
+    "Q": "Q18",
+    "A": "A18"
+  },
   "constants": {
     "R_line_sum": 171,
     "Q_line_sum": 171,
     "A_magic_constant": 2925
   },
   "audit": {
-    "checks_total": 14,
-    "passed": 14,
+    "checks_total": 18,
+    "passed": 18,
     "failed": 0,
     "checks": {
-      "R_rows_are_permutations": true,
-      "R_columns_are_permutations": true,
-      "R_main_diagonal_is_permutation": true,
-      "R_anti_diagonal_is_permutation": true,
-      "Q_values_in_range": true,
-      "Q_rows_columns_and_both_diagonals_sum_to_171": true,
-      "Q_values_1_to_18_once_within_each_rank": true,
-      "all_RQ_pairs_unique": true,
-      "A_matches_merge_formula": true,
-      "A_contains_1_to_324_once": true,
-      "A_row_sums_2925": true,
-      "A_column_sums_2925": true,
-      "A_main_diagonal_sum_2925": true,
-      "A_anti_diagonal_sum_2925": true
+      "R_rows_permutations": true,
+      "R_columns_permutations": true,
+      "R_main_diagonal_permutation": true,
+      "R_anti_diagonal_permutation": true,
+      "Q_range": true,
+      "Q_rows_sum": true,
+      "Q_columns_sum": true,
+      "Q_main_diagonal_sum": true,
+      "Q_anti_diagonal_sum": true,
+      "Q_each_rank_positions": true,
+      "RQ_pairs_unique": true,
+      "A_formula": true,
+      "A_normal": true,
+      "A_rows_magic": true,
+      "A_columns_magic": true,
+      "A_main_diagonal_magic": true,
+      "A_anti_diagonal_magic": true,
+      "A_rank_line_distinct": true
     }
   },
-  "verification_note": "The three source JSON matrices R, Q and A were materialized and independently recomputed. All 14 current validator checks passed."
+  "verification_note": "All 18 checks were recomputed from the workbook matrices in the uploaded source archive. Original workbook bytes are not yet committed into this repository."
 }
