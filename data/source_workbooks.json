@@ -1,0 +1,279 @@
+{
+  "schema_version": 1,
+  "archive": {
+    "file_name": "Approved Matrices.zip",
+    "sha256": "3d97a069d9f166d4f5b7657b89bb05f59640353321c17c51ba720f882dbf2708",
+    "compressed_size_bytes": 37309849,
+    "uncompressed_size_bytes": 56084553
+  },
+  "extraction": {
+    "method": "read_only_excel_values",
+    "value_policy": "integer cell values copied without normalization or mutation",
+    "audit_engine": "AWFAQI 18-check rules independently recomputed from R, Q and A",
+    "result": "26/26 workbooks passed; 468/468 checks passed",
+    "repository_matrix_payloads": "pending",
+    "note": "This manifest records provenance and audit evidence. It does not claim that workbook bytes or full matrix payloads are committed in this repository."
+  },
+  "workbooks": [
+    {
+      "order": 4,
+      "file": "4x4.xlsx",
+      "sha256": "7e0a3a0edbad6485b65ea201c908279d19998ce8813d608582cc55a75ed9096b",
+      "sheets": {
+        "R": "R4",
+        "Q": "Q4",
+        "A": "A4_Final"
+      }
+    },
+    {
+      "order": 5,
+      "file": "5x5.xlsx",
+      "sha256": "afbd52e33261274b3a401de3147cab0c0a18cf440203a76d391c934b373b2d6a",
+      "sheets": {
+        "R": "R5",
+        "Q": "Q5",
+        "A": "A5_Final"
+      }
+    },
+    {
+      "order": 6,
+      "file": "6x6.xlsx",
+      "sha256": "9ecf2af9f0293a75bf48f7d7952407377d3893ea521e2f3d0966b0bbbea7ba18",
+      "sheets": {
+        "R": "R6",
+        "Q": "Q6",
+        "A": "A6_Final"
+      }
+    },
+    {
+      "order": 7,
+      "file": "7x7.xlsx",
+      "sha256": "b23f891bc5b04817029beef908dee3da3c502ef7276b2b437d141457df25a77a",
+      "sheets": {
+        "R": "R7",
+        "Q": "Q7",
+        "A": "A7_Final"
+      }
+    },
+    {
+      "order": 8,
+      "file": "8x8.xlsx",
+      "sha256": "771cc6495ef8e28f7aff0f4ddae724a8be14ede912ae033a2f7f57559267d62b",
+      "sheets": {
+        "R": "R8",
+        "Q": "Q8",
+        "A": "A8_Final"
+      }
+    },
+    {
+      "order": 9,
+      "file": "9x9.xlsx",
+      "sha256": "c1632766d1c84411a6a4d57bd28b4ee68f238d273180134bf11fe9511b77479d",
+      "sheets": {
+        "R": "R9",
+        "Q": "Q9",
+        "A": "A9_Final"
+      }
+    },
+    {
+      "order": 10,
+      "file": "10x10.xlsx",
+      "sha256": "9f7df60b9b36cb768b32a2ecd902277f9e018803d7c5be08bb145f1f7eff9fd7",
+      "sheets": {
+        "R": "R10",
+        "Q": "Q10",
+        "A": "A10_Final"
+      }
+    },
+    {
+      "order": 18,
+      "file": "18x18.xlsx",
+      "sha256": "3066225e401b257ddbe6ce97503708c5d22113db716bbaf9f9abe21fe5640795",
+      "sheets": {
+        "R": "R18",
+        "Q": "Q18",
+        "A": "A18"
+      }
+    },
+    {
+      "order": 20,
+      "file": "20x20.xlsx",
+      "sha256": "b8aa34c9be6a53ab87ab1512d7cb25d310754746deb5d46ce23d4bf81c0e4dcf",
+      "sheets": {
+        "R": "R20",
+        "Q": "Q20",
+        "A": "A20"
+      }
+    },
+    {
+      "order": 30,
+      "file": "30x30.xlsx",
+      "sha256": "91a476b675870d0e2357baad961eb54c7017cf1666cbdeb1e6e3bd5f9c6dc0e8",
+      "sheets": {
+        "R": "R30",
+        "Q": "Q30",
+        "A": "N30"
+      }
+    },
+    {
+      "order": 40,
+      "file": "40x40.xlsx",
+      "sha256": "bb12100bd5e0964db450e8120d610866fd7056619679255e39114e5bff358974",
+      "sheets": {
+        "R": "R40",
+        "Q": "Q40",
+        "A": "N40"
+      }
+    },
+    {
+      "order": 50,
+      "file": "50x50.xlsx",
+      "sha256": "baf31ab5970df098b0c5e38145e8a1d8805181579209df22b9e7b4e1198083da",
+      "sheets": {
+        "R": "R50",
+        "Q": "Q50",
+        "A": "N50"
+      }
+    },
+    {
+      "order": 60,
+      "file": "60x60.xlsx",
+      "sha256": "4f3fca53dfade24fdb12ac10713d888e583bf332917b2986a5e171a15c7ebf39",
+      "sheets": {
+        "R": "R60",
+        "Q": "Q60",
+        "A": "N60"
+      }
+    },
+    {
+      "order": 70,
+      "file": "70x70.xlsx",
+      "sha256": "27f62fb5ce4448e1790b0370e16ec1d844719e47e80356ce974b767137c1880c",
+      "sheets": {
+        "R": "R70",
+        "Q": "Q70",
+        "A": "A70"
+      }
+    },
+    {
+      "order": 80,
+      "file": "80x80.xlsx",
+      "sha256": "933738cc60d1d264063eae48ef12482351ea0aa45d748aa896a19ce1a3b1823b",
+      "sheets": {
+        "R": "R80",
+        "Q": "Q80",
+        "A": "N80"
+      }
+    },
+    {
+      "order": 90,
+      "file": "90x90.xlsx",
+      "sha256": "5b11f85a40c61198c9a493473b9de07f65d65a6ee6af2af4ee481a8042830173",
+      "sheets": {
+        "R": "R90",
+        "Q": "Q90",
+        "A": "A90"
+      }
+    },
+    {
+      "order": 100,
+      "file": "100x100.xlsx",
+      "sha256": "0314327414f93536ec5b2338d9c2ba9ec162b88bccf141cfcbb50974d4c332e9",
+      "sheets": {
+        "R": "R100",
+        "Q": "Q100",
+        "A": "A100"
+      }
+    },
+    {
+      "order": 200,
+      "file": "200x200.xlsx",
+      "sha256": "7318c359be955bb7772cb9afe16dcf2ad8e8fbe28f116a0f18e759f08ae12f95",
+      "sheets": {
+        "R": "R200",
+        "Q": "Q200",
+        "A": "A200"
+      }
+    },
+    {
+      "order": 300,
+      "file": "300x300.xlsx",
+      "sha256": "49c016accb99f6ca7a6141d965abaacc93434975594d838eef879e4db42ce522",
+      "sheets": {
+        "R": "R300",
+        "Q": "Q300",
+        "A": "A300"
+      }
+    },
+    {
+      "order": 400,
+      "file": "400x400.xlsx",
+      "sha256": "9b0d9c3e48fc68488f40f500579b8670bc8fb204656fb137f06b60e343f9d792",
+      "sheets": {
+        "R": "R400",
+        "Q": "Q400",
+        "A": "A400"
+      }
+    },
+    {
+      "order": 500,
+      "file": "500x500.xlsx",
+      "sha256": "d233c92d44ce288d32930b24858c7e5ba562f714cd02f661482c11ac58692d17",
+      "sheets": {
+        "R": "R500",
+        "Q": "Q500",
+        "A": "A500"
+      }
+    },
+    {
+      "order": 600,
+      "file": "600x600.xlsx",
+      "sha256": "bbb885f4e583435fcd42b6f6333d2970836fb002ad340252dbe78ee417f476aa",
+      "sheets": {
+        "R": "R600",
+        "Q": "Q600",
+        "A": "A600"
+      }
+    },
+    {
+      "order": 700,
+      "file": "700x700.xlsx",
+      "sha256": "605660c98e72dc2febb41866caaeba1fe1aa70f3f3049cd5578fab081b4051b8",
+      "sheets": {
+        "R": "R700",
+        "Q": "Q700",
+        "A": "A700"
+      }
+    },
+    {
+      "order": 800,
+      "file": "800x800.xlsx",
+      "sha256": "720232be6127855ce8e1e96eae92ee08fffdab0a160e9cead473c3fe38ec2dad",
+      "sheets": {
+        "R": "R800",
+        "Q": "Q800",
+        "A": "A800"
+      }
+    },
+    {
+      "order": 900,
+      "file": "900x900.xlsx",
+      "sha256": "df1f4de53f5c928c4d87aae7e883e7c8e4ac12dfcb08afef6cd2ab9b1ee5f7a0",
+      "sheets": {
+        "R": "R900",
+        "Q": "Q900",
+        "A": "A900_Final"
+      }
+    },
+    {
+      "order": 1000,
+      "file": "1000x1000.xlsx",
+      "sha256": "4a40fe119290921f4177e925f5efa55ab13cfd25d58bc6b6724a423e570a1116",
+      "sheets": {
+        "R": "R1000",
+        "Q": "Q1000",
+        "A": "A1000_Final"
+      }
+    }
+  ]
+}
