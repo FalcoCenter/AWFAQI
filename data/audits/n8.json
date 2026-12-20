@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "order": 8,
+  "status": "passed_independent_archive_audit",
+  "source_archive": "Approved Matrices.zip",
+  "source_file": "8x8.xlsx",
+  "source_sheets": {
+    "R": "R8",
+    "Q": "Q8",
+    "A": "A8_Final"
+  },
+  "constants": {
+    "R_line_sum": 36,
+    "Q_line_sum": 36,
+    "A_magic_constant": 260
+  },
+  "audit": {
+    "checks_total": 18,
+    "passed": 18,
+    "failed": 0,
+    "checks": {
+      "R_rows_permutations": true,
+      "R_columns_permutations": true,
+      "R_main_diagonal_permutation": true,
+      "R_anti_diagonal_permutation": true,
+      "Q_range": true,
+      "Q_rows_sum": true,
+      "Q_columns_sum": true,
+      "Q_main_diagonal_sum": true,
+      "Q_anti_diagonal_sum": true,
+      "Q_each_rank_positions": true,
+      "RQ_pairs_unique": true,
+      "A_formula": true,
+      "A_normal": true,
+      "A_rows_magic": true,
+      "A_columns_magic": true,
+      "A_main_diagonal_magic": true,
+      "A_anti_diagonal_magic": true,
+      "A_rank_line_distinct": true
+    }
+  },
+  "verification_note": "All 18 checks were recomputed from the workbook matrices in the uploaded source archive. Original workbook bytes are not yet committed into this repository."
+}
