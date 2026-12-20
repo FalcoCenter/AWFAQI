@@ -107,5 +107,6 @@
       "status": "passed_independent_archive_audit"
     }
   ],
-  "approval_policy": "No order is approved in this repository until source R/Q/A files and a reproducible full audit are recorded."
+  "approval_policy": "A passed_independent_archive_audit status means the supplied source workbook passed the independent archive audit. Repository approval remains pending until the corresponding R, Q and A source matrices are stored in this repository and re-audited from those committed files.",
+  "approval_status": "pending_repository_source_ingestion"
 }
