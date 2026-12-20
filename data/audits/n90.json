@@ -1,40 +1,43 @@
 {
   "schema_version": 1,
   "order": 90,
-  "status": "independently_verified_composite_artifact",
-  "source_files": [
-    "Q90_solution_composite_5x18.json",
-    "A90_final_composite_5x18.json",
-    "report_90x90_composite_5x18.json",
-    "R_solution.json (18x18 component)"
-  ],
-  "source_location": "User personal Library",
-  "construction": "Direct 5×18 composition: R90[18*i1+i2,18*j1+j2] = 18*(R5[i1,j1]-1)+R18[i2,j2]; Q90 follows the same composition with Q5 and Q18. R90 reconstructed from the documented formula and source R18.",
+  "status": "passed_independent_archive_audit",
+  "source_archive": "Approved Matrices.zip",
+  "source_file": "90x90.xlsx",
+  "source_sheets": {
+    "R": "R90",
+    "Q": "Q90",
+    "A": "A90"
+  },
   "constants": {
     "R_line_sum": 4095,
     "Q_line_sum": 4095,
     "A_magic_constant": 364545
   },
   "audit": {
-    "checks_total": 14,
-    "passed": 14,
+    "checks_total": 18,
+    "passed": 18,
     "failed": 0,
     "checks": {
-      "R_rows_are_permutations": true,
-      "R_columns_are_permutations": true,
-      "R_main_diagonal_is_permutation": true,
-      "R_anti_diagonal_is_permutation": true,
-      "Q_values_in_range": true,
-      "Q_rows_columns_and_both_diagonals_sum_to_4095": true,
-      "Q_values_1_to_90_once_within_each_rank": true,
-      "all_RQ_pairs_unique": true,
-      "A_matches_merge_formula": true,
-      "A_contains_1_to_8100_once": true,
-      "A_row_sums_364545": true,
-      "A_column_sums_364545": true,
-      "A_main_diagonal_sum_364545": true,
-      "A_anti_diagonal_sum_364545": true
+      "R_rows_permutations": true,
+      "R_columns_permutations": true,
+      "R_main_diagonal_permutation": true,
+      "R_anti_diagonal_permutation": true,
+      "Q_range": true,
+      "Q_rows_sum": true,
+      "Q_columns_sum": true,
+      "Q_main_diagonal_sum": true,
+      "Q_anti_diagonal_sum": true,
+      "Q_each_rank_positions": true,
+      "RQ_pairs_unique": true,
+      "A_formula": true,
+      "A_normal": true,
+      "A_rows_magic": true,
+      "A_columns_magic": true,
+      "A_main_diagonal_magic": true,
+      "A_anti_diagonal_magic": true,
+      "A_rank_line_distinct": true
     }
   },
-  "verification_note": "Q90 and A90 source JSON were loaded; R90 was reconstructed from the documented 5×18 composition formula and source R18. All 14 current validator checks passed. The R90 standalone JSON was not found in the Library search."
+  "verification_note": "All 18 checks were recomputed from the workbook matrices in the uploaded source archive. Original workbook bytes are not yet committed into this repository."
 }
