@@ -40,5 +40,6 @@
     "total_checks": 468,
     "failed_checks": 0
   },
-  "note": "All matrices in the uploaded archive were independently audited. Original workbook bytes have not yet been committed to GitHub."
+  "note": "The uploaded archive was re-opened and its SHA-256 matched. All 26 workbook R/Q/A matrices were re-extracted and all 18 checks per rank were independently recomputed. Workbook bytes and full matrix payloads are not yet committed to this repository.",
+  "reverified_at": "2026-12-21"
 }
