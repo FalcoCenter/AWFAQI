@@ -40,7 +40,7 @@ def _lines(matrix):
 
 
 def _all_integer_values(matrix) -> bool:
-    return all(isinstance(value, Integral) for row in matrix for value in row)
+    return all(isinstance(value, Integral) and not isinstance(value, bool) for row in matrix for value in row)
 
 
 def _permutation_lines(matrix, n):
@@ -124,7 +124,7 @@ def audit_matrices(r_matrix, q_matrix, a_matrix=None) -> AuditReport:
     a_values = [value for row in actual_a for value in row]
     a_normal = (
         len(a_values) == n * n
-        and all(isinstance(value, Integral) for value in a_values)
+        and all(isinstance(value, Integral) and not isinstance(value, bool) for value in a_values)
         and sorted(a_values) == list(range(1, n * n + 1))
     )
     report.add("A_normal", a_normal, "A must contain every integer 1..n² exactly once.")
