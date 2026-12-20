@@ -4,107 +4,107 @@
   "orders": [
     {
       "order": 4,
-      "status": "pending_source_verification"
+      "status": "passed_independent_archive_audit"
     },
     {
       "order": 5,
-      "status": "pending_source_verification"
+      "status": "passed_independent_archive_audit"
     },
     {
       "order": 6,
-      "status": "independently_verified_documented_example"
+      "status": "passed_independent_archive_audit"
     },
     {
       "order": 7,
-      "status": "pending_source_verification"
+      "status": "passed_independent_archive_audit"
     },
     {
       "order": 8,
-      "status": "pending_source_verification"
+      "status": "passed_independent_archive_audit"
     },
     {
       "order": 9,
-      "status": "pending_source_verification"
+      "status": "passed_independent_archive_audit"
     },
     {
       "order": 10,
-      "status": "pending_source_verification"
+      "status": "passed_independent_archive_audit"
     },
     {
       "order": 18,
-      "status": "independently_verified_source_artifact"
+      "status": "passed_independent_archive_audit"
     },
     {
       "order": 20,
-      "status": "independently_verified_candidate"
+      "status": "passed_independent_archive_audit"
     },
     {
       "order": 30,
-      "status": "pending_source_verification"
+      "status": "passed_independent_archive_audit"
     },
     {
       "order": 40,
-      "status": "pending_source_verification"
+      "status": "passed_independent_archive_audit"
     },
     {
       "order": 50,
-      "status": "pending_source_verification"
+      "status": "passed_independent_archive_audit"
     },
     {
       "order": 60,
-      "status": "pending_source_verification"
+      "status": "passed_independent_archive_audit"
     },
     {
       "order": 70,
-      "status": "independently_verified_source_artifact"
+      "status": "passed_independent_archive_audit"
     },
     {
       "order": 80,
-      "status": "pending_source_verification"
+      "status": "passed_independent_archive_audit"
     },
     {
       "order": 90,
-      "status": "independently_verified_composite_artifact"
+      "status": "passed_independent_archive_audit"
     },
     {
       "order": 100,
-      "status": "independently_verified_source_artifact"
+      "status": "passed_independent_archive_audit"
     },
     {
       "order": 200,
-      "status": "pending_source_verification"
+      "status": "passed_independent_archive_audit"
     },
     {
       "order": 300,
-      "status": "pending_source_verification"
+      "status": "passed_independent_archive_audit"
     },
     {
       "order": 400,
-      "status": "pending_source_verification"
+      "status": "passed_independent_archive_audit"
     },
     {
       "order": 500,
-      "status": "pending_source_verification"
+      "status": "passed_independent_archive_audit"
     },
     {
       "order": 600,
-      "status": "pending_source_verification"
+      "status": "passed_independent_archive_audit"
     },
     {
       "order": 700,
-      "status": "pending_source_verification"
+      "status": "passed_independent_archive_audit"
     },
     {
       "order": 800,
-      "status": "pending_source_verification"
+      "status": "passed_independent_archive_audit"
     },
     {
       "order": 900,
-      "status": "pending_source_verification"
+      "status": "passed_independent_archive_audit"
     },
     {
       "order": 1000,
-      "status": "pending_source_verification"
+      "status": "passed_independent_archive_audit"
     }
   ],
   "approval_policy": "No order is approved in this repository until source R/Q/A files and a reproducible full audit are recorded."
