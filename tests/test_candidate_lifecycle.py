@@ -79,3 +79,16 @@ def test_approval_requires_identity():
     item.audit = {"passed": True}
     with pytest.raises(ValueError, match="approved_by"):
         approve_candidate(item, approved_by=" ", repository_source_ingested=True)
+
+
+def test_approval_rejects_candidate_mutated_after_audit():
+    item = candidate()
+    item.status = "audited_pass"
+    item.audit = {
+        "passed": True,
+        "content_sha256": item.content_sha256(),
+        "checks": {f"check_{index}": True for index in range(18)},
+    }
+    item.r_matrix[0][0] = 99
+    with pytest.raises(ValueError, match="changed after its audit"):
+        approve_candidate(item, approved_by="test", repository_source_ingested=True)
