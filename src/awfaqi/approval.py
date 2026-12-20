@@ -23,14 +23,17 @@ def approve_candidate(
     approved_by: str,
     repository_source_ingested: bool,
 ) -> ApprovalRecord:
-    """Approve only a passing candidate whose exact source is stored in-repo.
-
-    Approval is intentionally explicit and separate from candidate evaluation.
-    """
+    """Approve only an unchanged candidate with all 18 checks passing."""
     if not approved_by.strip():
         raise ValueError("approved_by is required for an approval record.")
     if candidate.status != "audited_pass" or not candidate.audit or not candidate.audit.get("passed"):
         raise ValueError("Only candidates with a complete passing audit can be approved.")
+
+    checks = candidate.audit.get("checks", {})
+    if len(checks) != 18 or not all(checks.values()):
+        raise ValueError("Approval requires all 18 audit checks to be present and passing.")
+    if candidate.audit.get("content_sha256") != candidate.content_sha256():
+        raise ValueError("Candidate content changed after its audit; re-evaluate it before approval.")
     if not repository_source_ingested:
         raise ValueError("Repository source ingestion is required before approval.")
     if candidate.approval_status == "approved":
