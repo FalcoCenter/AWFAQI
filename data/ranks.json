@@ -32,7 +32,7 @@
     },
     {
       "order": 18,
-      "status": "pending_source_verification"
+      "status": "independently_verified_source_artifact"
     },
     {
       "order": 20,
@@ -64,7 +64,7 @@
     },
     {
       "order": 90,
-      "status": "pending_source_verification"
+      "status": "independently_verified_composite_artifact"
     },
     {
       "order": 100,
