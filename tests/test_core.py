@@ -43,7 +43,7 @@ def test_tampered_a_is_rejected():
     a[0][0] += 1
     report = audit_matrices(R6, Q6, a)
     assert not report.passed
-    assert report.checks["A_matches_RQ"] is False
+    assert report.checks["A_formula"] is False
 
 def test_audit_reports_all_18_explicit_checks():
     report = audit_matrices(R6, Q6)
