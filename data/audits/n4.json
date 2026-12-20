@@ -39,5 +39,5 @@
       "A_rank_line_distinct": true
     }
   },
-  "verification_note": "All 18 checks were recomputed from the workbook matrices in the uploaded source archive. The source archive is preserved as the audit provenance; original workbook bytes are not yet committed into this repository."
+  "verification_note": "All 18 checks were recomputed from the workbook matrices in the uploaded source archive. Original workbook bytes are not yet committed into this repository."
 }
