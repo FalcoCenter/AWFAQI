@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "order": 6,
+  "status": "independently_verified_documented_example",
+  "source_file": "Rank_Position_6x6_Preliminary_Note.docx",
+  "source_location": "User personal Library",
+  "constants": {
+    "R_line_sum": 21,
+    "Q_line_sum": 21,
+    "A_magic_constant": 111
+  },
+  "audit": {
+    "checks_total": 9,
+    "passed": 9,
+    "failed": 0,
+    "checks": {
+      "R_rows_columns_and_both_diagonals_are_permutations_1_to_6": true,
+      "Q_values_in_range_1_to_6": true,
+      "Q_rows_columns_and_both_diagonals_sum_21": true,
+      "each_R_rank_has_Q_values_1_to_6_once": true,
+      "all_RQ_pairs_unique": true,
+      "A_matches_merge_formula": true,
+      "A_contains_1_to_36_exactly_once": true,
+      "A_rows_columns_and_both_diagonals_sum_111": true,
+      "A_shape_is_6_by_6": true
+    }
+  },
+  "verification_note": "Matrices transcribed from the documented 6x6 example and checked independently. The source note reports a 12-condition computational verification; this repository report records the core mathematical checks used by the current validator."
+}
