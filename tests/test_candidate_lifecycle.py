@@ -92,3 +92,12 @@ def test_approval_rejects_candidate_mutated_after_audit():
     item.r_matrix[0][0] = 99
     with pytest.raises(ValueError, match="changed after its audit"):
         approve_candidate(item, approved_by="test", repository_source_ingested=True)
+
+
+def test_boolean_values_are_not_accepted_as_matrix_integers():
+    r = [row[:] for row in R4]
+    r[0][0] = True
+    item = candidate(r_matrix=r)
+    report = evaluate_candidate(item)
+    assert item.status == "audited_fail"
+    assert report.checks["integer_source_values"] is False
