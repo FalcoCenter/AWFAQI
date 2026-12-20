@@ -1,0 +1,228 @@
+{
+  "schema_version": 1,
+  "audit_run": "archive-reverification-2026-12-21",
+  "source_archive": {
+    "file_name": "Approved Matrices.zip",
+    "sha256": "3d97a069d9f166d4f5b7657b89bb05f59640353321c17c51ba720f882dbf2708",
+    "workbook_count": 26
+  },
+  "method": "Re-extract R, Q and A values from each source workbook and recompute the AWFAQI 18 mathematical checks. No matrix values were changed or repaired.",
+  "totals": {
+    "ranks": 26,
+    "checks_per_rank": 18,
+    "checks_total": 468,
+    "passed": 468,
+    "failed": 0
+  },
+  "ranks": [
+    {
+      "order": 4,
+      "source_file": "4x4.xlsx",
+      "checks_total": 18,
+      "passed": 18,
+      "failed": 0,
+      "status": "passed_independent_archive_audit"
+    },
+    {
+      "order": 5,
+      "source_file": "5x5.xlsx",
+      "checks_total": 18,
+      "passed": 18,
+      "failed": 0,
+      "status": "passed_independent_archive_audit"
+    },
+    {
+      "order": 6,
+      "source_file": "6x6.xlsx",
+      "checks_total": 18,
+      "passed": 18,
+      "failed": 0,
+      "status": "passed_independent_archive_audit"
+    },
+    {
+      "order": 7,
+      "source_file": "7x7.xlsx",
+      "checks_total": 18,
+      "passed": 18,
+      "failed": 0,
+      "status": "passed_independent_archive_audit"
+    },
+    {
+      "order": 8,
+      "source_file": "8x8.xlsx",
+      "checks_total": 18,
+      "passed": 18,
+      "failed": 0,
+      "status": "passed_independent_archive_audit"
+    },
+    {
+      "order": 9,
+      "source_file": "9x9.xlsx",
+      "checks_total": 18,
+      "passed": 18,
+      "failed": 0,
+      "status": "passed_independent_archive_audit"
+    },
+    {
+      "order": 10,
+      "source_file": "10x10.xlsx",
+      "checks_total": 18,
+      "passed": 18,
+      "failed": 0,
+      "status": "passed_independent_archive_audit"
+    },
+    {
+      "order": 18,
+      "source_file": "18x18.xlsx",
+      "checks_total": 18,
+      "passed": 18,
+      "failed": 0,
+      "status": "passed_independent_archive_audit"
+    },
+    {
+      "order": 20,
+      "source_file": "20x20.xlsx",
+      "checks_total": 18,
+      "passed": 18,
+      "failed": 0,
+      "status": "passed_independent_archive_audit"
+    },
+    {
+      "order": 30,
+      "source_file": "30x30.xlsx",
+      "checks_total": 18,
+      "passed": 18,
+      "failed": 0,
+      "status": "passed_independent_archive_audit"
+    },
+    {
+      "order": 40,
+      "source_file": "40x40.xlsx",
+      "checks_total": 18,
+      "passed": 18,
+      "failed": 0,
+      "status": "passed_independent_archive_audit"
+    },
+    {
+      "order": 50,
+      "source_file": "50x50.xlsx",
+      "checks_total": 18,
+      "passed": 18,
+      "failed": 0,
+      "status": "passed_independent_archive_audit"
+    },
+    {
+      "order": 60,
+      "source_file": "60x60.xlsx",
+      "checks_total": 18,
+      "passed": 18,
+      "failed": 0,
+      "status": "passed_independent_archive_audit"
+    },
+    {
+      "order": 70,
+      "source_file": "70x70.xlsx",
+      "checks_total": 18,
+      "passed": 18,
+      "failed": 0,
+      "status": "passed_independent_archive_audit"
+    },
+    {
+      "order": 80,
+      "source_file": "80x80.xlsx",
+      "checks_total": 18,
+      "passed": 18,
+      "failed": 0,
+      "status": "passed_independent_archive_audit"
+    },
+    {
+      "order": 90,
+      "source_file": "90x90.xlsx",
+      "checks_total": 18,
+      "passed": 18,
+      "failed": 0,
+      "status": "passed_independent_archive_audit"
+    },
+    {
+      "order": 100,
+      "source_file": "100x100.xlsx",
+      "checks_total": 18,
+      "passed": 18,
+      "failed": 0,
+      "status": "passed_independent_archive_audit"
+    },
+    {
+      "order": 200,
+      "source_file": "200x200.xlsx",
+      "checks_total": 18,
+      "passed": 18,
+      "failed": 0,
+      "status": "passed_independent_archive_audit"
+    },
+    {
+      "order": 300,
+      "source_file": "300x300.xlsx",
+      "checks_total": 18,
+      "passed": 18,
+      "failed": 0,
+      "status": "passed_independent_archive_audit"
+    },
+    {
+      "order": 400,
+      "source_file": "400x400.xlsx",
+      "checks_total": 18,
+      "passed": 18,
+      "failed": 0,
+      "status": "passed_independent_archive_audit"
+    },
+    {
+      "order": 500,
+      "source_file": "500x500.xlsx",
+      "checks_total": 18,
+      "passed": 18,
+      "failed": 0,
+      "status": "passed_independent_archive_audit"
+    },
+    {
+      "order": 600,
+      "source_file": "600x600.xlsx",
+      "checks_total": 18,
+      "passed": 18,
+      "failed": 0,
+      "status": "passed_independent_archive_audit"
+    },
+    {
+      "order": 700,
+      "source_file": "700x700.xlsx",
+      "checks_total": 18,
+      "passed": 18,
+      "failed": 0,
+      "status": "passed_independent_archive_audit"
+    },
+    {
+      "order": 800,
+      "source_file": "800x800.xlsx",
+      "checks_total": 18,
+      "passed": 18,
+      "failed": 0,
+      "status": "passed_independent_archive_audit"
+    },
+    {
+      "order": 900,
+      "source_file": "900x900.xlsx",
+      "checks_total": 18,
+      "passed": 18,
+      "failed": 0,
+      "status": "passed_independent_archive_audit"
+    },
+    {
+      "order": 1000,
+      "source_file": "1000x1000.xlsx",
+      "checks_total": 18,
+      "passed": 18,
+      "failed": 0,
+      "status": "passed_independent_archive_audit"
+    }
+  ],
+  "important_boundary": "This confirms the source workbooks pass independent mathematical validation. It does not mean the workbook binaries or full R/Q/A matrices have been committed to the GitHub repository; repository source ingestion and approval remain pending."
+}
