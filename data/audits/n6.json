@@ -1,29 +1,43 @@
 {
   "schema_version": 1,
   "order": 6,
-  "status": "independently_verified_documented_example",
-  "source_file": "Rank_Position_6x6_Preliminary_Note.docx",
-  "source_location": "User personal Library",
+  "status": "passed_independent_archive_audit",
+  "source_archive": "Approved Matrices.zip",
+  "source_file": "6x6.xlsx",
+  "source_sheets": {
+    "R": "R6",
+    "Q": "Q6",
+    "A": "A6_Final"
+  },
   "constants": {
     "R_line_sum": 21,
     "Q_line_sum": 21,
     "A_magic_constant": 111
   },
   "audit": {
-    "checks_total": 9,
-    "passed": 9,
+    "checks_total": 18,
+    "passed": 18,
     "failed": 0,
     "checks": {
-      "R_rows_columns_and_both_diagonals_are_permutations_1_to_6": true,
-      "Q_values_in_range_1_to_6": true,
-      "Q_rows_columns_and_both_diagonals_sum_21": true,
-      "each_R_rank_has_Q_values_1_to_6_once": true,
-      "all_RQ_pairs_unique": true,
-      "A_matches_merge_formula": true,
-      "A_contains_1_to_36_exactly_once": true,
-      "A_rows_columns_and_both_diagonals_sum_111": true,
-      "A_shape_is_6_by_6": true
+      "R_rows_permutations": true,
+      "R_columns_permutations": true,
+      "R_main_diagonal_permutation": true,
+      "R_anti_diagonal_permutation": true,
+      "Q_range": true,
+      "Q_rows_sum": true,
+      "Q_columns_sum": true,
+      "Q_main_diagonal_sum": true,
+      "Q_anti_diagonal_sum": true,
+      "Q_each_rank_positions": true,
+      "RQ_pairs_unique": true,
+      "A_formula": true,
+      "A_normal": true,
+      "A_rows_magic": true,
+      "A_columns_magic": true,
+      "A_main_diagonal_magic": true,
+      "A_anti_diagonal_magic": true,
+      "A_rank_line_distinct": true
     }
   },
-  "verification_note": "Matrices transcribed from the documented 6x6 example and checked independently. The source note reports a 12-condition computational verification; this repository report records the core mathematical checks used by the current validator."
+  "verification_note": "All 18 checks were recomputed from the workbook matrices in the uploaded source archive. Original workbook bytes are not yet committed into this repository."
 }
