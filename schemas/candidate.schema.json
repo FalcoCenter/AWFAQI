@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://falcocenter.github.io/AWFAQI/schemas/candidate.schema.json",
+  "title": "AWFAQI Matrix Candidate",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["candidate_id", "order", "status", "source", "matrices", "provenance"],
+  "properties": {
+    "candidate_id": {"type": "string", "minLength": 1},
+    "order": {"type": "integer", "minimum": 1},
+    "status": {
+      "type": "string",
+      "enum": ["draft", "generated", "imported", "audited_pass", "audited_fail", "pending_approval", "approved", "rejected", "archived"]
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind"],
+      "properties": {
+        "kind": {"type": "string", "enum": ["original_workbook", "manual", "search", "composition"]},
+        "file": {"type": ["string", "null"]},
+        "sha256": {"type": ["string", "null"], "pattern": "^[a-fA-F0-9]{64}$"}
+      }
+    },
+    "matrices": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["R", "Q"],
+      "properties": {
+        "R": {"type": ["string", "null"]},
+        "Q": {"type": ["string", "null"]},
+        "A": {"type": ["string", "null"]}
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "required": ["method"],
+      "properties": {
+        "method": {"type": "string"},
+        "parent_candidate_ids": {"type": "array", "items": {"type": "string"}},
+        "algorithm_version": {"type": ["string", "null"]},
+        "parameters": {"type": "object"},
+        "seed": {"type": ["integer", "null"]}
+      }
+    },
+    "audit_report_id": {"type": ["string", "null"]},
+    "approval": {
+      "type": "object",
+      "properties": {
+        "status": {"type": "string", "enum": ["not_submitted", "pending", "approved", "rejected"]},
+        "approved_by": {"type": ["string", "null"]},
+        "approved_at": {"type": ["string", "null"], "format": "date-time"}
+      }
+    }
+  }
+}
