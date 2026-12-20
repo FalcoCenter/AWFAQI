@@ -1,6 +1,7 @@
 """Independent structural and mathematical validation for R, Q and A."""
 
 from dataclasses import dataclass, field
+from numbers import Integral
 from collections.abc import Sequence
 from .build import build_a
 
@@ -52,7 +53,7 @@ def _rank_lines_are_permutations(r: Sequence[Sequence[int]], n: int) -> bool:
 
 def _values_in_range(matrix: Sequence[Sequence[int]], low: int, high: int) -> bool:
     try:
-        return all(isinstance(v, int) and low <= v <= high for row in matrix for v in row)
+        return all(isinstance(v, Integral) and low <= v <= high for row in matrix for v in row)
     except TypeError:
         return False
 
