@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "project": "AWFAQI",
+  "orders": [
+    {"order": 4, "status": "pending_source_verification"},
+    {"order": 5, "status": "pending_source_verification"},
+    {"order": 6, "status": "pending_source_verification"},
+    {"order": 7, "status": "pending_source_verification"},
+    {"order": 8, "status": "pending_source_verification"},
+    {"order": 9, "status": "pending_source_verification"},
+    {"order": 10, "status": "pending_source_verification"},
+    {"order": 18, "status": "pending_source_verification"},
+    {"order": 20, "status": "pending_source_verification"},
+    {"order": 30, "status": "pending_source_verification"},
+    {"order": 40, "status": "pending_source_verification"},
+    {"order": 50, "status": "pending_source_verification"},
+    {"order": 60, "status": "pending_source_verification"},
+    {"order": 70, "status": "pending_source_verification"},
+    {"order": 80, "status": "pending_source_verification"},
+    {"order": 90, "status": "pending_source_verification"},
+    {"order": 100, "status": "pending_source_verification"},
+    {"order": 200, "status": "pending_source_verification"},
+    {"order": 300, "status": "pending_source_verification"},
+    {"order": 400, "status": "pending_source_verification"},
+    {"order": 500, "status": "pending_source_verification"},
+    {"order": 600, "status": "pending_source_verification"},
+    {"order": 700, "status": "pending_source_verification"},
+    {"order": 800, "status": "pending_source_verification"},
+    {"order": 900, "status": "pending_source_verification"},
+    {"order": 1000, "status": "pending_source_verification"}
+  ],
+  "approval_policy": "No order is approved in this repository until source R/Q/A files and a reproducible full audit are recorded."
+}
