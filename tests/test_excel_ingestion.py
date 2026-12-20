@@ -41,5 +41,5 @@ def test_import_rejects_missing_matrix_sheet(tmp_path):
     workbook.active.title = "R4"
     workbook.save(path)
 
-    with pytest.raises(ValueError, match="Missing worksheet"):
+    with pytest.raises(ValueError, match="Could not find"):
         load_excel_candidate(path, order=4)
