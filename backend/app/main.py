@@ -36,6 +36,7 @@ def init_db():
         CREATE TABLE IF NOT EXISTS experiments(id TEXT PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id), kind TEXT NOT NULL, title TEXT NOT NULL, payload TEXT NOT NULL, audit_passed INTEGER NOT NULL, created_at INTEGER NOT NULL);
         CREATE TABLE IF NOT EXISTS access_requests(id TEXT PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id), order_n INTEGER NOT NULL, file_kind TEXT NOT NULL, action TEXT NOT NULL, status TEXT NOT NULL, code_hash TEXT, expires_at INTEGER, created_at INTEGER NOT NULL, decided_at INTEGER);
         CREATE TABLE IF NOT EXISTS audit_log(id INTEGER PRIMARY KEY, actor_id INTEGER, action TEXT NOT NULL, target TEXT, created_at INTEGER NOT NULL, details TEXT NOT NULL);
+        CREATE TABLE IF NOT EXISTS user_permissions(user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, permission TEXT NOT NULL, PRIMARY KEY(user_id,permission));
         """)
 init_db()
 
@@ -79,6 +80,19 @@ def require_roles(*roles):
     def check(user=Depends(current_user)):
         if user["role"] not in roles:
             raise HTTPException(403, "Insufficient permissions")
+        return user
+    return check
+
+def require_permission(permission: str):
+    def check(user=Depends(current_user)):
+        if user["role"] == "owner":
+            return user
+        if user["role"] != "admin":
+            raise HTTPException(403, "Insufficient permissions")
+        with db() as c:
+            allowed = c.execute("SELECT 1 FROM user_permissions WHERE user_id=? AND permission=?", (user["id"], permission)).fetchone()
+        if not allowed:
+            raise HTTPException(403, "Owner has not granted this administrator permission")
         return user
     return check
 
@@ -214,8 +228,23 @@ def create_user(request: UserCreate, user=Depends(require_roles("owner"))):
     log_action(user["id"],"user_created",str(uid),{"role":request.role})
     return {"id":uid,"username":request.username,"role":request.role}
 
+class PermissionUpdate(BaseModel):
+    permissions: list[Literal["view_users","view_access_requests","decide_access","view_audit_log"]] = Field(default_factory=list)
+
+@app.put("/admin/users/{user_id}/permissions")
+def set_admin_permissions(user_id: int, request: PermissionUpdate, user=Depends(require_roles("owner"))):
+    with db() as c:
+        target = c.execute("SELECT id,role FROM users WHERE id=?", (user_id,)).fetchone()
+        if not target or target["role"] != "admin":
+            raise HTTPException(404, "Administrator account not found")
+        c.execute("DELETE FROM user_permissions WHERE user_id=?", (user_id,))
+        c.executemany("INSERT INTO user_permissions(user_id,permission) VALUES(?,?)",
+                      [(user_id,p) for p in sorted(set(request.permissions))])
+    log_action(user["id"], "admin_permissions_updated", str(user_id), {"permissions":sorted(set(request.permissions))})
+    return {"user_id":user_id,"permissions":sorted(set(request.permissions))}
+
 @app.get("/admin/users")
-def users(user=Depends(require_roles("owner","admin"))):
+def users(user=Depends(require_permission("view_users"))):
     with db() as c:
         rows = c.execute("SELECT id,username,role,active,created_at FROM users ORDER BY id").fetchall()
     return {"items":[dict(r) for r in rows]}
@@ -230,13 +259,13 @@ def request_access(request: AccessRequest, user=Depends(current_user)):
     return {"request_id":rid,"status":"pending"}
 
 @app.get("/admin/access/requests")
-def access_requests(user=Depends(require_roles("owner","admin"))):
+def access_requests(user=Depends(require_permission("view_access_requests"))):
     with db() as c:
         rows = c.execute("SELECT ar.*,u.username FROM access_requests ar JOIN users u ON u.id=ar.user_id ORDER BY ar.created_at DESC LIMIT 300").fetchall()
     return {"items":[dict(r) for r in rows]}
 
 @app.post("/admin/access/requests/{request_id}/decision")
-def decide_access(request_id: str, request: DecisionRequest, user=Depends(require_roles("owner","admin"))):
+def decide_access(request_id: str, request: DecisionRequest, user=Depends(require_permission("decide_access"))):
     code = secrets.token_urlsafe(24) if request.decision == "approve" else None
     expires = int(time.time()) + request.validity_hours*3600 if code else None
     with db() as c:
@@ -288,7 +317,7 @@ def scoped_matrix_file(order: int, file_kind: Literal["R","Q","A"], creds: HTTPA
     return json.loads(path.read_text(encoding="utf-8"))
 
 @app.get("/admin/audit-log")
-def audit_log(user=Depends(require_roles("owner","admin"))):
+def audit_log(user=Depends(require_permission("view_audit_log"))):
     with db() as c:
         rows = c.execute("SELECT * FROM audit_log ORDER BY created_at DESC LIMIT 500").fetchall()
     return {"items":[dict(r) for r in rows]}
