@@ -34,6 +34,7 @@ const apiBaseInput=$("apiBase");
 if(apiBaseInput){apiBaseInput.value=localStorage.getItem("awfaqiApiBase")||"";apiBaseInput.addEventListener("change",()=>localStorage.setItem("awfaqiApiBase",apiBaseInput.value.trim().replace(/\/$/,"")))}
 const apiBase=()=>($("apiBase")?.value||localStorage.getItem("awfaqiApiBase")||"").trim().replace(/\/$/,"");
 const apiToken=()=>sessionStorage.getItem("awfaqiToken")||"";
+function safeText(value){const node=document.createElement("span");node.textContent=String(value??"");return node.innerHTML;}
 async function apiCall(path,options={}){if(!apiBase())throw Error("أدخل رابط خادم Python أولًا.");const headers={"Content-Type":"application/json",...(options.headers||{})};if(apiToken())headers.Authorization="Bearer "+apiToken();const response=await fetch(apiBase()+path,{...options,headers});const data=await response.json().catch(()=>({detail:"استجابة غير مفهومة من الخادم"}));if(!response.ok)throw Error(data.detail||("HTTP "+response.status));return data}
 function backendMessage(message,ok=false){const el=$("backendStatus");if(el){el.textContent=message;el.className="status-chip "+(ok?"pass":"fail")}}
 $("healthBtn")?.addEventListener("click",async()=>{try{const d=await apiCall("/health");backendMessage(d.status==="ok"?"الخادم يعمل":"استجابة غير متوقعة",d.status==="ok")}catch(e){backendMessage(e.message)}});
@@ -113,7 +114,7 @@ $("revokeAccessBtn")?.addEventListener("click",async()=>{
 $("reviewCandidatesBtn")?.addEventListener("click",async()=>{
   try{
     const d=await apiCall("/admin/experiments");
-    $("candidateList").innerHTML=d.items.map(x=>'<div class="audit-line">'+x.title+' · '+x.kind+' · '+(x.audit_passed?"اجتاز التدقيق":"فشل التدقيق")+' · '+x.approval_status+(x.audit_passed&&x.approval_status!=="approved"?' <button class="btn btn-small btn-ghost" data-approve="'+x.id+'">اعتماد</button>':"")+(x.approval_status==="candidate"?' <button class="btn btn-small btn-ghost" data-reject="'+x.id+'">رفض</button>':"")+'</div>').join("")||"لا توجد تجارب محفوظة";
+    $("candidateList").innerHTML=d.items.map(x=>'<div class="audit-line">'+safeText(x.title)+' · '+x.kind+' · '+(x.audit_passed?"اجتاز التدقيق":"فشل التدقيق")+' · '+x.approval_status+(x.audit_passed&&x.approval_status!=="approved"?' <button class="btn btn-small btn-ghost" data-approve="'+x.id+'">اعتماد</button>':"")+(x.approval_status==="candidate"?' <button class="btn btn-small btn-ghost" data-reject="'+x.id+'">رفض</button>':"")+'</div>').join("")||"لا توجد تجارب محفوظة";
     $("candidateList").querySelectorAll("[data-approve],[data-reject]").forEach(b=>b.addEventListener("click",async()=>{
       const decision=b.dataset.approve?"approve":"reject";
       try{await apiCall("/admin/experiments/"+(b.dataset.approve||b.dataset.reject)+"/decision",{method:"POST",body:JSON.stringify({decision,note:"قرار المالك من لوحة مراجعة المرشحين"})});await $("reviewCandidatesBtn").click()}catch(e){alert(e.message)}
@@ -124,7 +125,7 @@ $("reviewCandidatesBtn")?.addEventListener("click",async()=>{
 $("loadExperimentsBtn")?.addEventListener("click",async()=>{
   try{
     const d=await apiCall("/api/experiments");
-    $("experimentsOutput").innerHTML=d.items.map(x=>'<div class="audit-line"><b>'+x.title+'</b> · '+x.kind+' · '+(x.audit_passed?"اجتاز التدقيق":"لم يجتز التدقيق")+' · '+x.approval_status+' <button class="btn btn-small btn-ghost" data-exp="'+x.id+'">تفاصيل</button></div>').join("")||"لا توجد تجارب محفوظة لهذا الحساب";
+    $("experimentsOutput").innerHTML=d.items.map(x=>'<div class="audit-line"><b>'+safeText(x.title)+'</b> · '+x.kind+' · '+(x.audit_passed?"اجتاز التدقيق":"لم يجتز التدقيق")+' · '+x.approval_status+' <button class="btn btn-small btn-ghost" data-exp="'+x.id+'">تفاصيل</button></div>').join("")||"لا توجد تجارب محفوظة لهذا الحساب";
     $("experimentsOutput").querySelectorAll("[data-exp]").forEach(b=>b.addEventListener("click",async()=>{
       try{const item=await apiCall("/api/experiments/"+b.dataset.exp);$("experimentsOutput").insertAdjacentHTML("beforeend",'<pre class="form-hint">'+JSON.stringify(item.payload,null,2).replace(/</g,"&lt;")+'</pre>')}catch(e){alert(e.message)}
     }));
