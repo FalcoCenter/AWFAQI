@@ -99,3 +99,24 @@ $("redeemCodeBtn")?.addEventListener("click",async()=>{
     $("redeemFeedback").textContent="تم تفعيل الإذن مؤقتًا للملف "+d.scope.file_kind+" للبعد "+d.scope.order+". ابحث عنه في المكتبة لفتحه.";
   }catch(e){$("redeemFeedback").textContent=e.message}
 });
+
+$("revokeAccessBtn")?.addEventListener("click",async()=>{
+  try{
+    const d=await apiCall("/admin/access/requests");
+    const active=d.items.filter(x=>["approve","redeemed"].includes(x.status));
+    $("adminAccessList").innerHTML=active.map(x=>'<div class="audit-line">'+x.username+' · '+x.order_n+'×'+x.order_n+' · '+x.file_kind+' · '+x.status+' <button class="btn btn-small btn-ghost" data-revoke="'+x.id+'">إلغاء الإذن</button></div>').join("")||"لا توجد أذونات نشطة";
+    $("adminAccessList").querySelectorAll("[data-revoke]").forEach(b=>b.addEventListener("click",async()=>{
+      try{await apiCall("/admin/access/requests/"+b.dataset.revoke+"/revoke",{method:"POST"});b.parentElement.textContent="تم إلغاء الإذن";}catch(e){alert(e.message)}
+    }));
+  }catch(e){$("adminAccessList").textContent=e.message}
+});
+$("reviewCandidatesBtn")?.addEventListener("click",async()=>{
+  try{
+    const d=await apiCall("/admin/experiments");
+    $("candidateList").innerHTML=d.items.map(x=>'<div class="audit-line">'+x.title+' · '+x.kind+' · '+(x.audit_passed?"اجتاز التدقيق":"فشل التدقيق")+' · '+x.approval_status+(x.audit_passed&&x.approval_status!=="approved"?' <button class="btn btn-small btn-ghost" data-approve="'+x.id+'">اعتماد</button>':"")+(x.approval_status==="candidate"?' <button class="btn btn-small btn-ghost" data-reject="'+x.id+'">رفض</button>':"")+'</div>').join("")||"لا توجد تجارب محفوظة";
+    $("candidateList").querySelectorAll("[data-approve],[data-reject]").forEach(b=>b.addEventListener("click",async()=>{
+      const decision=b.dataset.approve?"approve":"reject";
+      try{await apiCall("/admin/experiments/"+(b.dataset.approve||b.dataset.reject)+"/decision",{method:"POST",body:JSON.stringify({decision,note:"قرار المالك من لوحة مراجعة المرشحين"})});await $("reviewCandidatesBtn").click()}catch(e){alert(e.message)}
+    }));
+  }catch(e){$("candidateList").textContent=e.message}
+});
