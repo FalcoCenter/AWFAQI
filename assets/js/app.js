@@ -120,3 +120,13 @@ $("reviewCandidatesBtn")?.addEventListener("click",async()=>{
     }));
   }catch(e){$("candidateList").textContent=e.message}
 });
+
+$("loadExperimentsBtn")?.addEventListener("click",async()=>{
+  try{
+    const d=await apiCall("/api/experiments");
+    $("experimentsOutput").innerHTML=d.items.map(x=>'<div class="audit-line"><b>'+x.title+'</b> · '+x.kind+' · '+(x.audit_passed?"اجتاز التدقيق":"لم يجتز التدقيق")+' · '+x.approval_status+' <button class="btn btn-small btn-ghost" data-exp="'+x.id+'">تفاصيل</button></div>').join("")||"لا توجد تجارب محفوظة لهذا الحساب";
+    $("experimentsOutput").querySelectorAll("[data-exp]").forEach(b=>b.addEventListener("click",async()=>{
+      try{const item=await apiCall("/api/experiments/"+b.dataset.exp);$("experimentsOutput").insertAdjacentHTML("beforeend",'<pre class="form-hint">'+JSON.stringify(item.payload,null,2).replace(/</g,"&lt;")+'</pre>')}catch(e){alert(e.message)}
+    }));
+  }catch(e){$("experimentsOutput").textContent=e.message}
+});
