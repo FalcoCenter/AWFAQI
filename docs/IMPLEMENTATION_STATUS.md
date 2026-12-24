@@ -38,7 +38,7 @@ Updated: 2026-12-24
 - Dockerfile and Render Blueprint are included.
 - Persistent disk path is configured for SQLite and future R/Q/A JSON files.
 - Backend deployment guide and example environment file are included.
-- GitHub Actions backend unit-test workflow has been added; the first run completed successfully before the latest approval/permission hardening changes.
+- GitHub Actions backend unit tests passed on commit `88c8f184c57d93f60c3dca572a120ef132064de4`. The full Python test workflow and JavaScript syntax check also passed on commit `a44d5feb6b961866cc3ca1ba0a612dd1be068719`.
 
 ## Not yet complete / requires external setup or final phase
 - The Render service has **not** been deployed from the user's hosting account. The owner must create the Blueprint and set the private owner username/password; no production API URL exists yet.
