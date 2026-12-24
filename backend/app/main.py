@@ -277,6 +277,16 @@ def decide_access(request_id: str, request: DecisionRequest, user=Depends(requir
     log_action(user["id"],"access_decision",request_id,{"decision":request.decision})
     return {"request_id":request_id,"status":request.decision,"one_time_code":code,"expires_at":expires}
 
+@app.post("/admin/access/requests/{request_id}/revoke")
+def revoke_access(request_id: str, user=Depends(require_permission("decide_access"))):
+    with db() as c:
+        row = c.execute("SELECT status FROM access_requests WHERE id=?", (request_id,)).fetchone()
+        if not row or row["status"] not in ("approve","redeemed"):
+            raise HTTPException(404, "Active access grant not found")
+        c.execute("UPDATE access_requests SET status='revoked',code_hash=NULL WHERE id=?", (request_id,))
+    log_action(user["id"], "access_revoked", request_id, {})
+    return {"request_id":request_id,"status":"revoked"}
+
 @app.post("/access/redeem")
 def redeem_code(payload: dict[str,str]):
     code = payload.get("code","")
@@ -288,7 +298,7 @@ def redeem_code(payload: dict[str,str]):
         if not row:
             raise HTTPException(403,"Code is invalid, expired, or already used")
         c.execute("UPDATE access_requests SET status='redeemed',code_hash=NULL WHERE id=?",(row["id"],))
-    token = make_token({"sub":row["user_id"],"role":"file_access","order":row["order_n"],"file_kind":row["file_kind"],"action":row["action"],"exp":min(row["expires_at"],int(time.time())+600),"jti":secrets.token_urlsafe(12)})
+    token = make_token({"sub":row["user_id"],"role":"file_access","order":row["order_n"],"file_kind":row["file_kind"],"action":row["action"],"exp":min(row["expires_at"],int(time.time())+600),"jti":secrets.token_urlsafe(12),"request_id":row["id"]})
     return {"access_token":token,"token_type":"bearer","expires_at":min(row["expires_at"],int(time.time())+600),"scope":{"order":row["order_n"],"file_kind":row["file_kind"],"action":row["action"]}}
 
 @app.get("/files/{order}/{file_kind}")
@@ -309,6 +319,10 @@ def scoped_matrix_file(order: int, file_kind: Literal["R","Q","A"], creds: HTTPA
     claims = decode_token(creds.credentials)
     if claims.get("role") != "file_access" or claims.get("order") != order or claims.get("file_kind") != file_kind:
         raise HTTPException(403,"Token scope does not match this file")
+    with db() as c:
+        grant = c.execute("SELECT status FROM access_requests WHERE id=?", (claims.get("request_id"),)).fetchone()
+    if not grant or grant["status"] != "redeemed":
+        raise HTTPException(403,"This file permission has been revoked")
     if claims.get("action") not in ("view","download"):
         raise HTTPException(403,"File action not permitted")
     path = (MATRIX_ROOT / file_kind / f"n{order}.json").resolve()
