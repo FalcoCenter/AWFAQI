@@ -38,6 +38,13 @@ def init_db():
         CREATE TABLE IF NOT EXISTS audit_log(id INTEGER PRIMARY KEY, actor_id INTEGER, action TEXT NOT NULL, target TEXT, created_at INTEGER NOT NULL, details TEXT NOT NULL);
         CREATE TABLE IF NOT EXISTS user_permissions(user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, permission TEXT NOT NULL, PRIMARY KEY(user_id,permission));
         """)
+        columns = {row["name"] for row in c.execute("PRAGMA table_info(experiments)").fetchall()}
+        if "approval_status" not in columns:
+            c.execute("ALTER TABLE experiments ADD COLUMN approval_status TEXT NOT NULL DEFAULT 'candidate'")
+        if "approved_by" not in columns:
+            c.execute("ALTER TABLE experiments ADD COLUMN approved_by INTEGER")
+        if "approved_at" not in columns:
+            c.execute("ALTER TABLE experiments ADD COLUMN approved_at INTEGER")
 init_db()
 
 def password_hash(password: str, salt: str) -> str:
@@ -134,6 +141,10 @@ class DecisionRequest(BaseModel):
     decision: Literal["approve","deny"]
     validity_hours: int = Field(default=24, ge=1, le=720)
 
+class ExperimentDecision(BaseModel):
+    decision: Literal["approve","reject"]
+    note: str = Field(default="", max_length=1000)
+
 @app.get("/health")
 def health():
     return {"status":"ok","service":"AWFAQI Secure Matrix Engine","version":"1.0.0"}
@@ -171,9 +182,29 @@ def save_experiment(request: ExperimentRequest, user=Depends(current_user)):
 def list_experiments(user=Depends(current_user)):
     with db() as c:
         if user["role"] in ("owner","admin"):
-            rows = c.execute("SELECT id,user_id,kind,title,audit_passed,created_at FROM experiments ORDER BY created_at DESC LIMIT 200").fetchall()
+            rows = c.execute("SELECT id,user_id,kind,title,audit_passed,approval_status,approved_by,approved_at,created_at FROM experiments ORDER BY created_at DESC LIMIT 200").fetchall()
         else:
-            rows = c.execute("SELECT id,user_id,kind,title,audit_passed,created_at FROM experiments WHERE user_id=? ORDER BY created_at DESC LIMIT 200",(user["id"],)).fetchall()
+            rows = c.execute("SELECT id,user_id,kind,title,audit_passed,approval_status,approved_by,approved_at,created_at FROM experiments WHERE user_id=? ORDER BY created_at DESC LIMIT 200",(user["id"],)).fetchall()
+    return {"items":[dict(r) for r in rows]}
+
+@app.post("/admin/experiments/{experiment_id}/decision")
+def decide_experiment(experiment_id: str, request: ExperimentDecision, user=Depends(require_roles("owner"))):
+    with db() as c:
+        row = c.execute("SELECT id,audit_passed,approval_status FROM experiments WHERE id=?", (experiment_id,)).fetchone()
+        if not row:
+            raise HTTPException(404, "Experiment not found")
+        if request.decision == "approve" and not row["audit_passed"]:
+            raise HTTPException(409, "A candidate must pass the full mathematical audit before approval")
+        status = "approved" if request.decision == "approve" else "rejected"
+        c.execute("UPDATE experiments SET approval_status=?,approved_by=?,approved_at=? WHERE id=?",
+                  (status,user["id"] if status=="approved" else None,int(time.time()) if status=="approved" else None,experiment_id))
+    log_action(user["id"], "experiment_"+status, experiment_id, {"note":request.note})
+    return {"id":experiment_id,"approval_status":status}
+
+@app.get("/admin/experiments")
+def admin_experiments(user=Depends(require_roles("owner"))):
+    with db() as c:
+        rows = c.execute("SELECT id,user_id,kind,title,audit_passed,approval_status,approved_by,approved_at,created_at FROM experiments ORDER BY created_at DESC LIMIT 300").fetchall()
     return {"items":[dict(r) for r in rows]}
 
 @app.get("/api/experiments/{experiment_id}")
