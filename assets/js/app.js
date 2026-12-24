@@ -55,3 +55,27 @@ $("librarySvg")?.addEventListener("click",()=>libraryMatrix&&exportSvg(libraryMa
 $("libraryPdf")?.addEventListener("click",()=>libraryMatrix&&exportPdf(libraryMatrix,"AWFAQI-"+libraryType+"-n"+libraryOrder+".pdf",libraryType==="A"?null:libraryMatrix,$("libraryColorMode").value));
 $("adminAccessBtn")?.addEventListener("click",async()=>{try{const d=await apiCall("/admin/access/requests");$("adminAccessList").innerHTML=d.items.map(x=>'<div class="audit-line"><b>'+x.username+'</b> · '+x.order_n+'×'+x.order_n+' · '+x.file_kind+' · '+x.action+' · '+x.status+' <button class="btn btn-small btn-ghost" data-request="'+x.id+'" data-decision="approve">موافقة</button> <button class="btn btn-small btn-ghost" data-request="'+x.id+'" data-decision="deny">رفض</button></div>').join("")||"لا توجد طلبات";$("adminAccessList").querySelectorAll("button[data-request]").forEach(b=>b.addEventListener("click",async()=>{try{const validity=Number(prompt("مدة صلاحية الرمز بالساعات", "24")||24);const result=await apiCall("/admin/access/requests/"+b.dataset.request+"/decision",{method:"POST",body:JSON.stringify({decision:b.dataset.decision,validity_hours:validity})});if(result.one_time_code)alert("رمز الاستخدام الواحد (يظهر مرة واحدة):\n"+result.one_time_code);await $("adminAccessBtn").click()}catch(e){alert(e.message)}}))}catch(e){$("adminAccessList").textContent=e.message}});
 $("createUserBtn")?.addEventListener("click",async()=>{try{const d=await apiCall("/admin/users",{method:"POST",body:JSON.stringify({username:$("newUsername").value.trim(),password:$("newUserPassword").value,role:$("newUserRole").value})});$("userFeedback").textContent="تم إنشاء المستخدم "+d.username;$("newUserPassword").value=""}catch(e){$("userFeedback").textContent=e.message}});
+
+$("bootstrapOwnerBtn")?.addEventListener("click",async()=>{
+  try{
+    const d=await apiCall("/auth/bootstrap",{method:"POST",body:JSON.stringify({username:$("loginUsername").value.trim(),password:$("loginPassword").value})});
+    sessionStorage.setItem("awfaqiToken",d.access_token);
+    $("loginPassword").value="";
+    backendMessage("تم إنشاء حساب المالك وتسجيل الدخول",true);
+  }catch(e){backendMessage(e.message)}
+});
+$("loadUsersBtn")?.addEventListener("click",async()=>{
+  try{
+    const d=await apiCall("/admin/users");
+    $("usersOutput").innerHTML=d.items.map(u=>'<div class="audit-line"><b>'+u.username+'</b> · #'+u.id+' · '+u.role+' · '+(u.active?"نشط":"موقوف")+(u.role==="admin"?' <button class="btn btn-small btn-ghost" data-admin-id="'+u.id+'">تعديل الصلاحيات</button>':"")+'</div>').join("");
+    $("usersOutput").querySelectorAll("[data-admin-id]").forEach(b=>b.addEventListener("click",async()=>{
+      const raw=prompt("الصلاحيات: view_users, view_access_requests, decide_access, view_audit_log. افصل بفواصل.","view_access_requests,decide_access");
+      if(raw===null)return;
+      try{
+        const permissions=raw.split(",").map(x=>x.trim()).filter(Boolean);
+        await apiCall("/admin/users/"+b.dataset.adminId+"/permissions",{method:"PUT",body:JSON.stringify({permissions})});
+        alert("تم تحديث الصلاحيات");
+      }catch(e){alert(e.message)}
+    }));
+  }catch(e){$("usersOutput").textContent=e.message}
+});
