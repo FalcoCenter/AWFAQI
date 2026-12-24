@@ -15,7 +15,7 @@ The blueprint mounts a persistent disk at `/var/data`; SQLite is stored there. M
 ## Security notes
 - HTTPS is required; CORS is restricted to the GitHub Pages origin by default.
 - Passwords use PBKDF2-HMAC-SHA256; API sessions are signed and expire.
-- File requests require owner/admin authentication or a single-use approval code exchanged for a short-lived, file-scoped token.
+- File requests require owner authentication or a single-use approval code exchanged for a short-lived, file-scoped token.
 - SQLite on the persistent disk stores experiments, access requests and the audit log.
 - Back up the persistent disk before upgrades. Configure provider backups/monitoring before production use.
 
