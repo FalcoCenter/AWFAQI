@@ -1,31 +1,58 @@
 # AWFAQI implementation status
 
-## Implemented in the current static interface
-- Responsive Arabic RTL interface with a space-inspired visual theme.
-- Search-first library: no matrix cards or matrix files are loaded until the visitor enters an order and searches.
-- After a search, the visitor can request the matching R, Q, or A file using the repository path convention.
-- Browser-side R/Q to A construction preview with preliminary checks.
-- JSON and CSV export for a generated result.
-- PNG export with black-and-white or rank-based colors.
-- XLSX export with R, Q, and A worksheets; rank-based cell fills are applied when color mode is selected.
-- Interface sections for testing, composition research, access governance, and documentation.
-- Python FastAPI starter with a matching R/Q/A construction and preliminary audit endpoint.
+Updated: 2026-12-24
 
-## Data placement
-- R matrices: `data/matrices/R/n{n}.json`
-- Q matrices: `data/matrices/Q/n{n}.json`
-- A matrices: `data/matrices/A/n{n}.json`
-- Library index: existing `data/ranks.json`
+## Implemented in the repository
 
-Each matrix file should contain an object with a `matrix` property holding the square array, for example:
-`{"order":4,"type":"R","matrix":[[1,2,3,4],...]}`
+### Mathematical engine
+- Server-side construction of the final magic square: `A = n * (R - 1) + Q`.
+- Full audit checks: square dimensions and integer values; R row/column/main-diagonal/anti-diagonal permutations; Q range and required line sums; Q uses positions 1..n exactly once inside every rank; A contains 1..n² exactly once; A row/column/both diagonal magic sums; no repeated rank in any A row, column, or main diagonal.
+- Block composition for two already audited (R,Q) pairs. The generated pair is audited again; failed components are rejected and a failed composite is never labelled successful.
+- Supported engine order limit: 2..1000 (resource limits should be configured before public production use).
 
-## Not yet implemented / limitations
-- The approved matrix JSON payloads have intentionally not been uploaded yet. The library can find an indexed order, but its matrix file will report unavailable until the matching JSON is added.
-- GitHub Pages serves static HTML/CSS/JavaScript only. It does not execute Python.
-- Deploy `backend/` as a separate HTTPS service before connecting the browser to the Python API.
-- The current browser builder and Python starter perform preliminary checks, not the complete project acceptance protocol.
-- Composition research is currently an interface section, not a working composition solver or persistent experiment database.
-- Access governance is currently an explanatory interface section. There are no real user accounts, one-time access codes, approvals, or server-enforced permissions yet.
-- SVG and PDF export are not implemented in this pass. XLSX is provided; legacy binary XLS is not.
-- Do not mark a candidate as approved merely because the preliminary checks pass.
+### Experiments and approval
+- SQLite-backed experiment persistence with per-user ownership and admin/owner review access.
+- Owner-only final approval/rejection endpoint. A candidate cannot be approved unless its stored full-audit result passed.
+- Approval status and approval actor/time are stored separately from the audit result.
+
+### Accounts and secure file access
+- One-time owner bootstrap using private hosting environment variables; bootstrap closes after the first owner is created.
+- Password hashing with PBKDF2-HMAC-SHA256 and expiring signed API tokens.
+- Owner-created user accounts with user/admin roles.
+- Owner-controlled granular admin permissions: view users, view access requests, decide access requests, and view audit log.
+- File access requests are scoped to one order, one file type (R/Q/A), and one action (view/download).
+- Approvals issue a one-time secret code stored only as a hash. Redeeming the code consumes it and issues a short-lived, file-scoped token. Active grants can be revoked server-side.
+- Audit log for important account, access, experiment, and mathematical operations.
+- CORS is restricted to the GitHub Pages origin by default; PUT is enabled for owner permission updates.
+
+### Website integration
+- Python API URL field, health check, login/logout and one-time owner bootstrap controls.
+- Builder sends R/Q to the API when signed in; full audit response is rendered in the UI.
+- Composition workbench calls the server composition endpoint.
+- Build and composition experiments can be saved; the owner can request final approval after reviewing the audit report.
+- User creation, administrator permission editing, and access-request review controls.
+- SVG and PDF exports for the displayed matrix; PNG/XLSX remain available.
+- The library still loads matrix payloads only after the visitor searches and opens a result.
+
+### Deployment preparation
+- Dockerfile and Render Blueprint are included.
+- Persistent disk path is configured for SQLite and future R/Q/A JSON files.
+- Backend deployment guide and example environment file are included.
+- GitHub Actions backend unit-test workflow has been added; the first run completed successfully before the latest approval/permission hardening changes.
+
+## Not yet complete / requires external setup or final phase
+- The Render service has **not** been deployed from the user's hosting account. The owner must create the Blueprint and set the private owner username/password; no production API URL exists yet.
+- The latest backend permission/approval changes have not yet been confirmed by a fresh CI run or live deployment.
+- The approved 26 R/Q/A matrix payloads remain intentionally unuploaded. They will be imported in the final data phase into `/var/data/matrices/{R,Q,A}/n{order}.json`.
+- No library matrix can be served until those JSON files are imported to the backend persistent disk.
+- Final approval records a candidate decision; it does not automatically publish a candidate into the approved matrix library. Publication/import remains a separate owner-controlled step.
+- SVG/PDF are currently for the displayed A in the builder and the selected matrix in the library. Full multi-file batch export for R, Q, and A in every format still needs completion.
+- The interface does not yet provide a full user-facing code redemption/download flow for non-admin users; the secure backend endpoints are implemented.
+- Production hardening still needs provider backup/restore rehearsal, rate limiting, monitoring, HTTPS verification, and a security review.
+
+## Matrix data layout for the final import
+- R: `data/matrices/R/n{n}.json`
+- Q: `data/matrices/Q/n{n}.json`
+- A: `data/matrices/A/n{n}.json`
+
+Each file should contain an object with `order`, `type`, and `matrix` (square array). The backend persistent copy is stored under `/var/data/matrices`.
