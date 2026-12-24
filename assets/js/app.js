@@ -3,7 +3,7 @@ let ranks=[],latestMatrix=null,libraryMatrix=null,libraryOrder=null,libraryType=
 const fallbackOrders=[4,5,6,7,8,9,10,18,20,30,40,50,60,70,80,90,100,200,300,400,500,600,700,800,900,1000];
 function palette(n){return Array.from({length:n},(_,i)=>"hsl("+Math.round(i*360/n)+" 66% 72%)")}
 function rankColor(rank,n){return palette(n)[Math.max(0,Math.min(n-1,Number(rank)-1))]||"#cbd5e1"}
-function hslHex(hsl){const m=hsl.match(/[\\d.]+/g).map(Number);const h=m[0]/360,s=m[1]/100,l=m[2]/100;const a=s*Math.min(l,1-l);const f=n=>{const k=(n+h*12)%12;const color=l-a*Math.max(-1,Math.min(k-3,9-k,1));return Math.round(255*color).toString(16).padStart(2,"0")};return (f(0)+f(8)+f(4)).toUpperCase()}
+function hslHex(hsl){const m=hsl.match(/[\d.]+/g).map(Number);const h=m[0]/360,s=m[1]/100,l=m[2]/100;const a=s*Math.min(l,1-l);const f=n=>{const k=(n+h*12)%12;const color=l-a*Math.max(-1,Math.min(k-3,9-k,1));return Math.round(255*color).toString(16).padStart(2,"0")};return (f(0)+f(8)+f(4)).toUpperCase()}
 function lines(m){const n=m.length;return [...m,...Array.from({length:n},(_,j)=>m.map(r=>r[j])),m.map((r,i)=>r[i]),m.map((r,i)=>r[n-1-i])]}
 function matrixTable(m,mode="color",rankMap=null){const n=m.length;return '<table class="matrix-table '+(mode==="bw"?"matrix-bw":"")+'>'+m.map((row,i)=>'<tr>'+row.map((v,j)=>{const rank=rankMap?rankMap[i][j]:Math.ceil(v/n);const style=mode==="bw"?'': ' style="background:'+rankColor(rank,n)+';color:#111827;border-color:#ffffff88"';return '<td'+style+'>'+v+'</td>'}).join("")+'</tr>').join("")+'</table>'}
 function renderMatrix(m,target,mode="color",rankMap=null){if(!Array.isArray(m)||!m.length)throw Error("صيغة المصفوفة غير صحيحة.");target.innerHTML=matrixTable(m,mode,rankMap)}
