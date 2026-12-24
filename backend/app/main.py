@@ -340,6 +340,7 @@ def redeem_code(payload: dict[str,str]):
         if not row:
             raise HTTPException(403,"Code is invalid, expired, or already used")
         c.execute("UPDATE access_requests SET status='redeemed',code_hash=NULL WHERE id=?",(row["id"],))
+    log_action(row["user_id"], "access_code_redeemed", row["id"], {"order":row["order_n"],"file_kind":row["file_kind"],"action":row["action"]})
     token = make_token({"sub":row["user_id"],"role":"file_access","order":row["order_n"],"file_kind":row["file_kind"],"action":row["action"],"exp":min(row["expires_at"],int(time.time())+600),"jti":secrets.token_urlsafe(12),"request_id":row["id"]})
     return {"access_token":token,"token_type":"bearer","expires_at":min(row["expires_at"],int(time.time())+600),"scope":{"order":row["order_n"],"file_kind":row["file_kind"],"action":row["action"]}}
 
@@ -352,6 +353,7 @@ def protected_matrix_file(order: int, file_kind: Literal["R","Q","A"], creds: HT
     path = (MATRIX_ROOT / file_kind / f"n{order}.json").resolve()
     if MATRIX_ROOT.resolve() not in path.parents or not path.is_file():
         raise HTTPException(404,"Matrix file not found")
+    log_action(user["id"], "owner_matrix_file_access", f"{file_kind}:{order}", {})
     return json.loads(path.read_text(encoding="utf-8"))
 
 @app.get("/access/files/{order}/{file_kind}")
@@ -370,6 +372,7 @@ def scoped_matrix_file(order: int, file_kind: Literal["R","Q","A"], creds: HTTPA
     path = (MATRIX_ROOT / file_kind / f"n{order}.json").resolve()
     if MATRIX_ROOT.resolve() not in path.parents or not path.is_file():
         raise HTTPException(404,"Matrix file not found")
+    log_action(claims["sub"], "scoped_matrix_file_access", f"{file_kind}:{order}", {"action":claims.get("action")})
     if claims.get("action") == "download":
         return FileResponse(path, media_type="application/json", filename=f"{file_kind}-n{order}.json")
     return json.loads(path.read_text(encoding="utf-8"))
