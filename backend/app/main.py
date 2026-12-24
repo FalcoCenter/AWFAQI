@@ -192,7 +192,7 @@ def save_experiment(request: ExperimentRequest, user=Depends(current_user)):
 @app.get("/api/experiments")
 def list_experiments(user=Depends(current_user)):
     with db() as c:
-        if user["role"] in ("owner","admin"):
+        if user["role"] == "owner":
             rows = c.execute("SELECT id,user_id,kind,title,audit_passed,approval_status,approved_by,approved_at,created_at FROM experiments ORDER BY created_at DESC LIMIT 200").fetchall()
         else:
             rows = c.execute("SELECT id,user_id,kind,title,audit_passed,approval_status,approved_by,approved_at,created_at FROM experiments WHERE user_id=? ORDER BY created_at DESC LIMIT 200",(user["id"],)).fetchall()
@@ -222,7 +222,7 @@ def admin_experiments(user=Depends(require_roles("owner"))):
 def get_experiment(experiment_id: str, user=Depends(current_user)):
     with db() as c:
         row = c.execute("SELECT * FROM experiments WHERE id=?",(experiment_id,)).fetchone()
-    if not row or (row["user_id"] != user["id"] and user["role"] not in ("owner","admin")):
+    if not row or (row["user_id"] != user["id"] and user["role"] != "owner"):
         raise HTTPException(404,"Experiment not found")
     item = dict(row); item["payload"] = json.loads(item["payload"])
     return item
@@ -303,7 +303,7 @@ def request_access(request: AccessRequest, user=Depends(current_user)):
 @app.get("/admin/access/requests")
 def access_requests(user=Depends(require_permission("view_access_requests"))):
     with db() as c:
-        rows = c.execute("SELECT ar.*,u.username FROM access_requests ar JOIN users u ON u.id=ar.user_id ORDER BY ar.created_at DESC LIMIT 300").fetchall()
+        rows = c.execute("SELECT ar.id,ar.user_id,ar.order_n,ar.file_kind,ar.action,ar.status,ar.expires_at,ar.created_at,ar.decided_at,u.username FROM access_requests ar JOIN users u ON u.id=ar.user_id ORDER BY ar.created_at DESC LIMIT 300").fetchall()
     return {"items":[dict(r) for r in rows]}
 
 @app.post("/admin/access/requests/{request_id}/decision")
@@ -347,8 +347,8 @@ def redeem_code(payload: dict[str,str]):
 def protected_matrix_file(order: int, file_kind: Literal["R","Q","A"], creds: HTTPAuthorizationCredentials | None = Depends(security), user=Depends(current_user)):
     # Normal account tokens are accepted only for owner/admin; scoped one-time tokens are checked separately.
     claims = decode_token(creds.credentials) if creds else {}
-    if user["role"] not in ("owner","admin"):
-        raise HTTPException(403,"Use a redeemed one-time file token for this file")
+    if user["role"] != "owner":
+        raise HTTPException(403,"Only the owner can access files directly; administrators and users must use approved scoped access")
     path = (MATRIX_ROOT / file_kind / f"n{order}.json").resolve()
     if MATRIX_ROOT.resolve() not in path.parents or not path.is_file():
         raise HTTPException(404,"Matrix file not found")
@@ -362,8 +362,8 @@ def scoped_matrix_file(order: int, file_kind: Literal["R","Q","A"], creds: HTTPA
     if claims.get("role") != "file_access" or claims.get("order") != order or claims.get("file_kind") != file_kind:
         raise HTTPException(403,"Token scope does not match this file")
     with db() as c:
-        grant = c.execute("SELECT status FROM access_requests WHERE id=?", (claims.get("request_id"),)).fetchone()
-    if not grant or grant["status"] != "redeemed":
+        grant = c.execute("SELECT ar.status,u.active FROM access_requests ar JOIN users u ON u.id=ar.user_id WHERE ar.id=?", (claims.get("request_id"),)).fetchone()
+    if not grant or grant["status"] != "redeemed" or not grant["active"]:
         raise HTTPException(403,"This file permission has been revoked")
     if claims.get("action") not in ("view","download"):
         raise HTTPException(403,"File action not permitted")
