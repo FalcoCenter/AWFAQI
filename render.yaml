@@ -1,0 +1,25 @@
+services:
+  - type: web
+    name: awfaqi-api
+    runtime: docker
+    plan: starter
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    healthCheckPath: /health
+    envVars:
+      - key: AWFAQI_SECRET
+        generateValue: true
+      - key: AWFAQI_OWNER_USERNAME
+        sync: false
+      - key: AWFAQI_OWNER_PASSWORD
+        sync: false
+      - key: AWFAQI_CORS_ORIGINS
+        value: https://falcocenter.github.io
+      - key: AWFAQI_DB
+        value: /var/data/awfaqi.sqlite3
+      - key: AWFAQI_MATRIX_ROOT
+        value: /var/data/matrices
+    disk:
+      name: awfaqi-data
+      mountPath: /var/data
+      sizeGB: 1
