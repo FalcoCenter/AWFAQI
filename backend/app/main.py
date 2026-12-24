@@ -1,10 +1,12 @@
 from __future__ import annotations
 import os, json, sqlite3, hashlib, hmac, secrets, time, base64
+from contextlib import contextmanager
 from pathlib import Path
 from typing import Any, Literal
 from fastapi import FastAPI, HTTPException, Depends
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
+from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 from .engine import build_and_audit, compose_pairs
 
@@ -19,15 +21,24 @@ security = HTTPBearer(auto_error=False)
 app = FastAPI(title="AWFAQI Secure Matrix Engine", version="1.0.0",
               description="R/Q/A construction, full audit, composition, experiments and access control.")
 origins = [x.strip() for x in os.getenv("AWFAQI_CORS_ORIGINS", "https://falcocenter.github.io").split(",") if x.strip()]
-app.add_middleware(CORSMiddleware, allow_origins=origins, allow_methods=["GET","POST","PATCH"],
+app.add_middleware(CORSMiddleware, allow_origins=origins, allow_methods=["GET","POST","PATCH","PUT"],
                    allow_headers=["Authorization","Content-Type"])
 
+@contextmanager
 def db():
     DB_PATH.parent.mkdir(parents=True, exist_ok=True)
-    con = sqlite3.connect(DB_PATH)
+    con = sqlite3.connect(DB_PATH, timeout=10)
     con.row_factory = sqlite3.Row
     con.execute("PRAGMA foreign_keys=ON")
-    return con
+    con.execute("PRAGMA busy_timeout=5000")
+    try:
+        yield con
+        con.commit()
+    except Exception:
+        con.rollback()
+        raise
+    finally:
+        con.close()
 
 def init_db():
     with db() as c:
@@ -359,6 +370,8 @@ def scoped_matrix_file(order: int, file_kind: Literal["R","Q","A"], creds: HTTPA
     path = (MATRIX_ROOT / file_kind / f"n{order}.json").resolve()
     if MATRIX_ROOT.resolve() not in path.parents or not path.is_file():
         raise HTTPException(404,"Matrix file not found")
+    if claims.get("action") == "download":
+        return FileResponse(path, media_type="application/json", filename=f"{file_kind}-n{order}.json")
     return json.loads(path.read_text(encoding="utf-8"))
 
 @app.get("/admin/audit-log")
