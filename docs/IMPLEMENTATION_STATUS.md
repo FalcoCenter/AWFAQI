@@ -50,9 +50,10 @@ Updated: 2026-12-24
 - The interface does not yet provide a full user-facing code redemption/download flow for non-admin users; the secure backend endpoints are implemented.
 - Production hardening still needs provider backup/restore rehearsal, rate limiting, monitoring, HTTPS verification, and a security review.
 
-## Matrix data layout for the final import
-- R: `data/matrices/R/n{n}.json`
-- Q: `data/matrices/Q/n{n}.json`
-- A: `data/matrices/A/n{n}.json`
+## Private matrix data layout for the final import
+The repository is public, so do **not** commit protected R/Q/A payloads into GitHub Pages paths. That would bypass every access request and one-time code. Keep only the order index and non-sensitive documentation in the public repository. Import the matrix payloads to the backend's private persistent disk:
+- R: `/var/data/matrices/R/n{n}.json`
+- Q: `/var/data/matrices/Q/n{n}.json`
+- A: `/var/data/matrices/A/n{n}.json`
 
-Each file should contain an object with `order`, `type`, and `matrix` (square array). The backend persistent copy is stored under `/var/data/matrices`.
+Each file should contain an object with `order`, `type`, and `matrix` (square array). The library now retrieves matrix payloads only through the authenticated backend endpoints.
