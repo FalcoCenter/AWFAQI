@@ -32,3 +32,9 @@ body{background:#080d20;color:var(--text)}
 .status-chip{background:#e8c98b18;color:#f0d6a7}
 .status-chip.pass{background:#73dfb119;color:var(--green)}
 @media(max-width:650px){.hero-visual{height:290px;background-size:115% auto;background-position:center}.visual-label{font-size:8px}.floating-formula{font-size:12px}}
+
+/* Circular galaxy-only hero presentation */
+.hero-visual{background:url('../img/milky-way-pyramids.svg') center/contain no-repeat!important;aspect-ratio:1/1;max-width:500px;height:auto;justify-self:center;clip-path:circle(49% at 50% 50%);filter:drop-shadow(0 0 34px #d5a85a33)}
+.hero-visual .visual-label{display:none}
+.floating-formula{bottom:7%;right:2%}
+@media(max-width:650px){.hero-visual{width:min(82vw,340px);height:auto;aspect-ratio:1/1;background-size:contain!important}}
