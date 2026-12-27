@@ -5,6 +5,7 @@
  <radialGradient id="earth"><stop stop-color="#d5f7ff"/><stop offset=".3" stop-color="#4dc5f4"/><stop offset=".65" stop-color="#1260b2"/><stop offset="1" stop-color="#06153e"/></radialGradient>
  <radialGradient id="jupiter"><stop stop-color="#ffe3b4"/><stop offset=".45" stop-color="#c98b54"/><stop offset=".72" stop-color="#805032"/><stop offset="1" stop-color="#281c27"/></radialGradient>
  <radialGradient id="saturn"><stop stop-color="#fff0c5"/><stop offset=".55" stop-color="#d8aa69"/><stop offset="1" stop-color="#72513f"/></radialGradient>
+ <radialGradient id="earthHorizon"><stop stop-color="#dceeff"/><stop offset=".16" stop-color="#397dff"/><stop offset=".45" stop-color="#142b75"/><stop offset="1" stop-color="#020817"/></radialGradient>
  <radialGradient id="blue"><stop stop-color="#b7f6ff"/><stop offset=".5" stop-color="#328edc"/><stop offset="1" stop-color="#101e60"/></radialGradient>
  <radialGradient id="mars"><stop stop-color="#ffc18b"/><stop offset=".55" stop-color="#d65332"/><stop offset="1" stop-color="#4b1b2c"/></radialGradient>
  <linearGradient id="orbit" x2="0" y2="1"><stop stop-color="#8bdcff" stop-opacity=".7"/><stop offset="1" stop-color="#987aff" stop-opacity=".08"/></linearGradient>
@@ -28,5 +29,5 @@
 <circle cx="1445" cy="380" r="35" fill="url(#blue)"/><circle cx="1540" cy="380" r="23" fill="#3946c9"/>
 </g>
 <g fill="#b5dfff" opacity=".8"><path d="M1000 180v22m-11-11h22" stroke="#b5dfff" stroke-width="2"/><path d="M1390 180v18m-9-9h18" stroke="#b5dfff" stroke-width="2"/><path d="M720 520v16m-8-8h16" stroke="#b5dfff" stroke-width="2"/></g>
-<path d="M0 720Q420 630 800 710T1600 700V760H0Z" fill="#08163b" opacity=".7"/>
+<ellipse cx="800" cy="810" rx="920" ry="150" fill="#397bff" opacity=".55" filter="url(#glow)"/><path d="M0 760Q800 550 1600 760V760H0Z" fill="url(#earthHorizon)"/><path d="M0 760Q800 550 1600 760" fill="none" stroke="#9bcaff" stroke-width="9" opacity=".9" filter="url(#soft)"/><path d="M0 766Q800 565 1600 766" fill="none" stroke="#e4efff" stroke-width="2" opacity=".85"/>
 </svg>
