@@ -247,7 +247,7 @@ body{background:#02040d}
 .reference-hero>.reference-title,
 .reference-hero>.reference-footer{display:none!important}
 .reference-hero>.reference-solar{
- background-image:url('../img/solar_system.png')!important;
+ background-image:url('../img/solar-system.png')!important;
  background-position:center center!important;
  background-size:100% 100%!important;
  background-repeat:no-repeat!important;
