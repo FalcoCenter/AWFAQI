@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "project": "AWFAQI",
+  "section": "A",
+  "rank": 4,
+  "size": [
+    16,
+    16
+  ],
+  "source_rank_size": [
+    4,
+    4
+  ],
+  "formula": "A = n*(R-1)+Q",
+  "magic_constant": 34,
+  "source_files": {
+    "R": "data/matrices/R/R_4.json",
+    "Q": "data/matrices/Q/Q_4.json"
+  },
+  "matrix": [
+    [
+      1,
+      6,
+      11,
+      16,
+      12,
+      15,
+      2,
+      5,
+      14,
+      9,
+      8,
+      3,
+      7,
+      4,
+      13,
+      10
+    ]
+  ]
+}
