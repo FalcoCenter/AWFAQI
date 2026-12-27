@@ -38,3 +38,70 @@ body{background:#080d20;color:var(--text)}
 .hero-visual .visual-label{display:none}
 .floating-formula{bottom:7%;right:2%}
 @media(max-width:650px){.hero-visual{width:min(82vw,340px);height:auto;aspect-ratio:1/1;background-size:contain!important}}
+
+/* AWFAQI — pure astronomical visual identity */
+:root{
+ --bg:#030712;--panel:rgba(9,17,38,.88);--line:rgba(117,157,255,.22);
+ --text:#edf4ff;--muted:#9aaaca;--cyan:#73d8ff;--violet:#a99aff;
+ --gold:#83bfff;--green:#72e6c0;--danger:#ff819f;
+ color-scheme:dark;
+}
+html{scroll-behavior:smooth}
+body{background:#030712;color:#edf4ff}
+.cosmos{
+ background:
+ radial-gradient(ellipse at 16% 18%,rgba(58,93,190,.24),transparent 35%),
+ radial-gradient(ellipse at 83% 28%,rgba(119,55,173,.19),transparent 36%),
+ radial-gradient(ellipse at 52% 88%,rgba(24,113,154,.16),transparent 38%),
+ linear-gradient(180deg,#02040c 0%,#071126 52%,#030712 100%);
+}
+.stars{opacity:.95;background-size:190px 170px;filter:drop-shadow(0 0 3px #9dcfff)}
+.nebula-a{background:#5578ff;opacity:.17;filter:blur(55px)}
+.nebula-b{background:#b05bdf;opacity:.14;filter:blur(65px)}
+.orbit{border-color:rgba(116,185,255,.13)}
+.site-header{background:rgba(3,7,18,.82);border-bottom:1px solid rgba(117,157,255,.18);backdrop-filter:blur(18px)}
+.brand-mark{border-color:#78cfff88;color:#bceaff;background:linear-gradient(145deg,#3d8cff28,#a56cff28);box-shadow:0 0 30px #479bff25}
+.brand small{color:#8ea9d8}
+.site-header nav a:hover,.github-link:hover{color:#8fe4ff}
+.eyebrow{color:#83dfff;letter-spacing:.08em}
+.hero h1 span{background:linear-gradient(100deg,#79e2ff 5%,#9eabff 48%,#d59aff 92%);background-clip:text;-webkit-background-clip:text;color:transparent}
+.hero-copy>p,.section-heading p,.research-card p,.method-flow p{color:#aab8d3}
+.btn-primary{background:linear-gradient(110deg,#55cfff,#8c9bff 55%,#c18cff);color:#050b1b;box-shadow:0 8px 32px #529dff35}
+.btn-primary:hover{box-shadow:0 12px 40px #6b9cff55;transform:translateY(-2px)}
+.btn-ghost{border-color:#7899d64d;color:#d9e8ff;background:#0b1530aa}
+.btn-ghost:hover{border-color:#75dfff;color:#9ceaff;background:#14264a}
+.hero-visual{filter:drop-shadow(0 0 34px #4a9dff35)!important}
+.floating-formula{border:1px solid #8bdcff66;background:rgba(5,13,32,.88);color:#9ceaff;box-shadow:0 10px 42px #0009,0 0 24px #548dff22}
+.stats article,.rank-card,.research-card,.method-flow article,.glass-panel{
+ background:linear-gradient(145deg,rgba(15,28,58,.91),rgba(7,14,32,.94));
+ border-color:rgba(119,166,255,.2);
+ box-shadow:0 14px 42px rgba(0,0,0,.2),inset 0 1px rgba(188,218,255,.035);
+}
+.stat-icon{background:#62caff19;color:#8fe2ff}
+.stats article>b,.rank-card b{color:#a8dfff}
+.section-index{color:#6685bd}
+.section-heading h2{color:#f0f6ff}
+.library-tools input,.library-tools select,.builder-form input,.builder-form textarea,
+.backend-panel input,.access-panel input,.access-panel select,.composition-workbench input,
+.composition-workbench textarea,.input-pair select{
+ color:#edf4ff;background:#07132b;border-color:#6688c04d;
+}
+input:focus,textarea:focus,select:focus{outline:1px solid #72d8ff;border-color:#72d8ff;box-shadow:0 0 0 3px #72d8ff18}
+.matrix-table td{background:#14284b;border-color:#658fc866;color:#eff8ff}
+.matrix-table td:nth-child(odd){background:#1b3158}
+.library-empty{border-color:#658fc866;background:rgba(8,19,43,.8)}
+.research-card>span,.method-flow article>b,.formula-banner strong{color:#83dfff}
+.research-card small,.form-hint,.data-note{color:#91a6ca}
+.formula-banner{border-color:#6bbfff55;background:linear-gradient(100deg,#3f8bff12,#b27bff12)}
+.formula-banner strong{background:linear-gradient(90deg,#76e2ff,#b8a2ff);background-clip:text;-webkit-background-clip:text;color:transparent}
+.status-chip{background:#5caeff1b;color:#9bdfff;border:1px solid #6dbaff33}
+.status-chip.pass{background:#3dd5aa18;color:#72e6c0;border-color:#72e6c044}
+.status-chip.fail{background:#ff66851a;color:#ff9eae;border-color:#ff819f44}
+.site-footer{border-top-color:#6688c033;background:#030916}
+.site-footer p,.site-footer a{color:#91a6ca}
+.divider{background:#6688c033}
+::selection{background:#65cfff55;color:#fff}
+@media(max-width:650px){
+ .hero-visual{filter:drop-shadow(0 0 24px #4a9dff35)!important}
+ .site-header nav{background:rgba(4,10,25,.97);border-color:#6c94d344}
+}
