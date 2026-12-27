@@ -268,3 +268,116 @@ body{background:#02040d}
  }
  .qicon-img{width:36px;height:36px}
 }
+
+
+/* AWFAQI — distinct visual identity for every content section */
+main#home > .section,
+main#home > .composition-workbench{
+ position:relative;
+ isolation:isolate;
+ overflow:hidden;
+ border:1px solid var(--section-line,rgba(126,169,255,.22));
+ border-radius:26px;
+ margin-block:34px 58px;
+ padding:clamp(24px,3.4vw,46px);
+ background:var(--section-bg,linear-gradient(135deg,rgba(11,23,49,.94),rgba(5,12,29,.96)));
+ box-shadow:0 22px 65px rgba(0,0,0,.22),inset 0 1px rgba(255,255,255,.035);
+}
+main#home > .section::before,
+main#home > .composition-workbench::before{
+ content:"";
+ position:absolute;
+ z-index:-1;
+ inset:0;
+ pointer-events:none;
+ opacity:.85;
+ background:
+  radial-gradient(ellipse at 8% 8%,var(--section-glow-a,rgba(72,143,255,.2)),transparent 42%),
+  radial-gradient(ellipse at 92% 88%,var(--section-glow-b,rgba(150,93,255,.14)),transparent 44%),
+  repeating-linear-gradient(135deg,transparent 0 34px,rgba(190,215,255,.018) 35px 36px,transparent 37px 72px);
+}
+main#home > .section > *,
+main#home > .composition-workbench > *{position:relative}
+#library{
+ --section-line:rgba(225,190,116,.32);
+ --section-bg:linear-gradient(125deg,rgba(39,32,52,.97),rgba(13,20,42,.97) 55%,rgba(8,16,34,.98));
+ --section-glow-a:rgba(219,170,85,.24);
+ --section-glow-b:rgba(91,111,205,.2);
+}
+#builder{
+ --section-line:rgba(71,207,232,.3);
+ --section-bg:linear-gradient(130deg,rgba(7,39,57,.97),rgba(8,23,48,.97) 58%,rgba(8,15,35,.98));
+ --section-glow-a:rgba(36,191,218,.24);
+ --section-glow-b:rgba(53,117,232,.2);
+}
+#research{
+ --section-line:rgba(174,132,255,.32);
+ --section-bg:linear-gradient(130deg,rgba(35,22,65,.97),rgba(17,20,53,.97) 58%,rgba(8,15,36,.98));
+ --section-glow-a:rgba(151,91,255,.25);
+ --section-glow-b:rgba(75,106,224,.2);
+}
+#testing{
+ --section-line:rgba(76,218,174,.3);
+ --section-bg:linear-gradient(130deg,rgba(7,47,48,.97),rgba(8,29,46,.97) 58%,rgba(7,16,35,.98));
+ --section-glow-a:rgba(45,206,157,.23);
+ --section-glow-b:rgba(47,139,191,.18);
+}
+#governance{
+ --section-line:rgba(119,165,255,.32);
+ --section-bg:linear-gradient(130deg,rgba(14,30,64,.98),rgba(24,22,56,.97) 58%,rgba(8,15,35,.98));
+ --section-glow-a:rgba(73,130,255,.24);
+ --section-glow-b:rgba(160,92,191,.18);
+}
+#documentation{
+ --section-line:rgba(213,181,126,.3);
+ --section-bg:linear-gradient(130deg,rgba(49,39,35,.97),rgba(28,29,48,.97) 58%,rgba(9,17,36,.98));
+ --section-glow-a:rgba(205,159,91,.22);
+ --section-glow-b:rgba(111,123,189,.18);
+}
+#about{
+ --section-line:rgba(188,153,255,.3);
+ --section-bg:linear-gradient(130deg,rgba(31,24,61,.97),rgba(14,25,54,.97) 58%,rgba(7,15,34,.98));
+ --section-glow-a:rgba(169,116,255,.23);
+ --section-glow-b:rgba(224,177,106,.16);
+}
+main#home > .composition-workbench{
+ --section-line:rgba(72,199,218,.34);
+ --section-bg:linear-gradient(130deg,rgba(8,39,54,.98),rgba(10,24,49,.98) 58%,rgba(7,15,34,.99));
+ --section-glow-a:rgba(36,190,204,.24);
+ --section-glow-b:rgba(91,113,226,.2);
+}
+main#home > .stats{
+ position:relative;
+ padding:18px;
+ border:1px solid rgba(132,170,255,.2);
+ border-radius:24px;
+ background:
+  radial-gradient(ellipse at 15% 50%,rgba(61,126,225,.18),transparent 45%),
+  radial-gradient(ellipse at 85% 50%,rgba(157,104,218,.15),transparent 45%),
+  linear-gradient(110deg,rgba(5,13,31,.94),rgba(12,22,48,.94),rgba(5,13,31,.94));
+}
+main#home > .stats article{
+ background:rgba(9,20,43,.58);
+ backdrop-filter:blur(8px);
+}
+main#home > .section .section-heading,
+main#home > .section .library-tools,
+main#home > .section .library-empty,
+main#home > .section .rank-grid,
+main#home > .section .library-view,
+main#home > .section .builder-layout,
+main#home > .section .research-grid,
+main#home > .section .backend-panel,
+main#home > .section .access-panel,
+main#home > .section .about-content{
+ position:relative;
+}
+@media(max-width:650px){
+ main#home > .section,
+ main#home > .composition-workbench{
+  margin-block:22px 38px;
+  padding:20px 15px;
+  border-radius:19px;
+ }
+ main#home > .stats{padding:10px;border-radius:18px}
+}
