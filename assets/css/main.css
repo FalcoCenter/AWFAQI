@@ -105,3 +105,48 @@ input:focus,textarea:focus,select:focus{outline:1px solid #72d8ff;border-color:#
  .hero-visual{filter:drop-shadow(0 0 24px #4a9dff35)!important}
  .site-header nav{background:rgba(4,10,25,.97);border-color:#6c94d344}
 }
+
+/* AWFAQI solar-system landing layout */
+.site-header{height:76px;margin:14px auto 0;width:min(1540px,calc(100% - 36px));padding:0 28px;border:1px solid #719eff88;border-radius:42px;background:linear-gradient(100deg,rgba(4,10,31,.94),rgba(9,16,48,.91));box-shadow:0 0 24px #426dff35,inset 0 0 18px #5d76ff16}
+.site-header nav{gap:clamp(12px,2vw,30px);font-size:13px;color:#e4edff}
+.site-header nav a{display:inline-flex;align-items:center;gap:7px;white-space:nowrap;transition:.2s}
+.site-header nav a i{font-style:normal;color:#9bcfff;font-size:17px}
+.site-header nav a:hover{color:#8ee9ff;text-shadow:0 0 14px #7b8dff}
+.brand-mark{border-radius:50%;width:48px;height:48px;border-color:#f1c86b;color:#ffe19a;background:radial-gradient(circle,#6249b8,#101b51 70%);box-shadow:0 0 20px #7d80ff55}
+.hero{display:flex;flex-direction:column;justify-content:flex-start;gap:0;min-height:0;padding-block:34px 14px;text-align:center}
+.hero-copy{width:100%;display:flex;flex-direction:column;align-items:center;position:relative;z-index:2}
+.hero-copy .eyebrow{justify-content:center}
+.hero h1{font-size:clamp(48px,6vw,78px);line-height:1.12;margin:12px 0 6px;letter-spacing:0}
+.hero h1 span{background:linear-gradient(100deg,#ffd77b,#fff0c2 42%,#9fcaff 75%,#c7a2ff);background-clip:text;-webkit-background-clip:text;color:transparent}
+.hero-copy>p{max-width:760px;margin:0 auto;font-size:16px;color:#e3eaff}
+.hero-actions{justify-content:center;margin-top:16px}
+.hero-meta{justify-content:center;margin-top:12px}
+.hero-visual{width:100%;height:clamp(290px,37vw,500px);margin-top:-5px;background:url('../img/solar-system.svg') center 48%/cover no-repeat;filter:drop-shadow(0 0 28px #5a7dff33);overflow:visible}
+.solar-title{position:absolute;top:4%;left:50%;transform:translateX(-50%);font:10px 'Space Grotesk';letter-spacing:4px;color:#a9caff;text-shadow:0 0 16px #668bff}
+.floating-formula{bottom:5%;right:7%;border-color:#80baff88;color:#c1eaff;background:#050d25e8}
+.quick-links{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:15px;margin:0 auto 76px}
+.quick-links a{min-height:132px;padding:15px 10px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:2px;border:1px solid #728eff88;border-radius:20px;background:linear-gradient(145deg,rgba(8,17,48,.96),rgba(3,9,29,.97));box-shadow:0 0 22px #416cff22,inset 0 0 18px #4c6fff13;transition:.25s}
+.quick-links a:hover{transform:translateY(-5px);border-color:#9deaff;box-shadow:0 0 30px #5c87ff55}
+.quick-links a>b{font-size:36px;line-height:1.2;color:#73dfff;text-shadow:0 0 18px #558aff88}
+.quick-links a:nth-child(1)>b{color:#45e9ae}.quick-links a:nth-child(3)>b{color:#ffc75e}.quick-links a:nth-child(4)>b{color:#7ebdff}.quick-links a:nth-child(5)>b{color:#d4a0ff}
+.quick-links strong{font-size:16px;color:#f4f7ff}.quick-links small{font-size:10px;color:#b3c3e4}
+.stats{margin-bottom:75px}
+.stats article,.rank-card,.research-card,.method-flow article,.glass-panel{border-color:#718eff33}
+.section-heading h2{color:#f4f7ff}
+.section-index{color:#8caaff24}
+.stat-icon{border-radius:50%;background:#609dff20}
+.site-footer{border-top:1px solid #7697ff38;background:linear-gradient(90deg,#030916,#0a1533,#030916);min-height:86px}
+@media(max-width:900px){.site-header{gap:12px;padding-inline:18px}.site-header nav{gap:10px}.quick-links{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:650px){
+ .site-header{width:calc(100% - 20px);margin-top:10px;height:66px;padding-inline:14px;border-radius:24px}
+ .site-header nav{top:65px;right:0;left:0;border:1px solid #718eff55;border-radius:0 0 18px 18px;background:#050c22f7}
+ .hero{padding-top:28px}
+ .hero h1{font-size:50px}
+ .hero-copy>p{font-size:13px;padding-inline:6px}
+ .hero-visual{height:260px;background-size:auto 100%;background-position:center}
+ .solar-title{top:0;font-size:8px;letter-spacing:2px}
+ .floating-formula{font-size:11px;right:2%;bottom:2%}
+ .quick-links{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-bottom:48px}
+ .quick-links a{min-height:112px;border-radius:15px}
+ .quick-links a:last-child{grid-column:1/-1}
+}
