@@ -150,3 +150,74 @@ input:focus,textarea:focus,select:focus{outline:1px solid #72d8ff;border-color:#
  .quick-links a{min-height:112px;border-radius:15px}
  .quick-links a:last-child{grid-column:1/-1}
 }
+/* Pixel-inspired reference landing page: AWFAQI */
+body{background:#02040d}
+.cosmos{background:#02040d}
+.reference-header{position:relative;top:auto;z-index:30;width:calc(100% - 34px);max-width:1500px;height:72px;margin:14px auto 0;padding:0 22px;display:flex;align-items:center;justify-content:space-between;gap:14px;border:1px solid #738eff;border-radius:44px;background:linear-gradient(180deg,rgba(8,13,39,.97),rgba(3,7,25,.95));box-shadow:0 0 12px #7194ffbb,inset 0 0 14px #7c8fff24,0 10px 35px #0008}
+.nav-cluster{display:flex;align-items:center;justify-content:center;gap:clamp(10px,1.55vw,25px);flex:1;color:#f0f3ff;font-size:clamp(11px,.98vw,15px);white-space:nowrap;margin:0}
+.nav-cluster a{display:flex;align-items:center;gap:8px;transition:.2s}
+.nav-cluster a:hover,.nav-cluster a.active{color:#fff;text-shadow:0 0 13px #9daeff}
+.nav-cluster a.active{position:relative}
+.nav-cluster a.active:after{content:"";position:absolute;bottom:-24px;left:8%;right:8%;height:3px;background:#a58cff;box-shadow:0 0 15px #ad8aff;border-radius:4px}
+.nav-cluster>i{height:24px;width:1px;background:#8998ce66;flex:none}
+.nav-icon{font-size:20px;color:#dce8ff;text-shadow:0 0 9px #9bb8ff66;line-height:1}
+.center-galaxy-logo{width:108px;height:108px;flex:none;align-self:flex-start;margin-top:-15px;z-index:4;border:3px solid #f2d28a;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 45% 42%,#a4a0ff,#3b2e8c 35%,#060b27 72%);box-shadow:0 0 0 3px #090f2c,0 0 22px #8b7dff99;overflow:hidden}
+.center-galaxy-logo span{font-size:56px;color:#e9c7ff;text-shadow:0 0 12px #e6caff,0 0 28px #9875ff}
+.menu-toggle{display:none}
+.reference-hero{height:calc(100svh - 86px);min-height:760px;max-height:930px;width:100%;max-width:none;margin:0;position:relative;display:block;padding:0;overflow:hidden}
+.reference-title{position:absolute;z-index:3;top:5.5%;left:50%;transform:translateX(-50%);width:min(760px,94%);text-align:center;text-shadow:0 3px 14px #000c}
+.reference-title h1{font-size:clamp(54px,6vw,84px);line-height:1.1;margin:0;color:#f6ca69;font-weight:800;letter-spacing:1px;text-shadow:0 2px 2px #6d310d,0 0 22px #f5bc4b77}
+.latin-title{font:600 clamp(30px,3.6vw,49px) 'Space Grotesk',serif;letter-spacing:5px;color:#f5d88f;line-height:1.15;text-shadow:0 0 17px #f1b54d55}
+.reference-title p{font-size:clamp(13px,1.6vw,22px);color:#fff;margin:3px 0 0;font-weight:700}
+.reference-solar{position:absolute;inset:0;width:100%;height:100%;margin:0;background:url('../img/solar-system.svg') center 43%/cover no-repeat;filter:none!important;z-index:1}
+.reference-solar:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(1,3,15,.08) 0%,transparent 40%,rgba(2,5,22,.05) 66%,rgba(1,4,20,.45) 100%);pointer-events:none}
+.reference-solar .floating-formula{display:none}
+.quick-links{position:absolute;z-index:4;left:50%;bottom:16%;transform:translateX(-50%);width:min(1400px,94%);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(12px,1.8vw,28px);margin:0}
+.quick-links a{height:clamp(125px,17.5vh,158px);min-height:0;padding:10px 8px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:1px;border:2px solid #617bff;border-radius:24px;background:linear-gradient(145deg,rgba(3,9,37,.96),rgba(4,8,30,.94));box-shadow:0 0 8px #8ca0ff,0 0 24px #5d67ff9c,inset 0 0 18px #677cff25;transition:.22s}
+.quick-links a:hover{transform:translateY(-5px);border-color:#a9dfff;box-shadow:0 0 14px #9bc8ff,0 0 34px #665dffcc}
+.quick-links .qicon{font-size:clamp(33px,4vw,51px);line-height:1.05;font-weight:800;margin-bottom:3px;text-shadow:0 0 15px currentColor}
+.qicon.shield{color:#15efa1}.qicon.microscope{color:#28aaff}.qicon.cube{color:#36e5d0}.qicon.tools{color:#67baff}.qicon.chart{color:#ffc72d}
+.quick-links strong{font-size:clamp(14px,1.35vw,20px);color:#fff;font-weight:800}
+.quick-links small{font-size:clamp(9px,.95vw,13px);color:#e0e6ff;line-height:1.5}
+.reference-footer{position:absolute;z-index:5;bottom:0;left:0;right:0;min-height:82px;padding:10px 3.5%;display:flex;align-items:center;justify-content:space-between;gap:15px;background:linear-gradient(180deg,transparent,rgba(2,6,24,.58));color:#f1d58d}
+.falco-mark{font:clamp(15px,1.7vw,24px) Georgia,serif;color:#f2dca5;display:flex;align-items:center;gap:10px;white-space:nowrap}
+.falco-mark:first-letter{font-size:35px}
+.footer-motto{font-size:clamp(14px,1.8vw,25px);font-weight:800;color:#f5d579;text-shadow:0 0 14px #e9b75088;text-align:center;white-space:nowrap}
+.footer-copy{font-size:clamp(9px,.95vw,13px);line-height:1.35;text-align:center;color:#e3e8f8;white-space:nowrap}
+.stats{margin-top:70px}
+@media(max-width:900px){
+ .reference-header{height:66px;width:calc(100% - 20px);padding:0 12px}
+ .nav-cluster{gap:9px;font-size:11px}.nav-icon{font-size:16px}
+ .center-galaxy-logo{width:82px;height:82px}.center-galaxy-logo span{font-size:42px}
+ .reference-hero{min-height:730px;height:calc(100svh - 80px)}
+ .quick-links{width:96%;gap:9px;bottom:15%}
+ .quick-links a{border-radius:17px}
+}
+@media(max-width:650px){
+ .reference-header{height:58px;margin-top:8px;border-radius:22px;justify-content:space-between}
+ .center-galaxy-logo{width:66px;height:66px;margin-top:-7px;order:2}
+ .center-galaxy-logo span{font-size:33px}
+ .menu-toggle{display:block;order:3;font-size:24px}
+ .nav-left{display:none}
+ .nav-right{display:none;position:absolute;top:64px;right:0;left:0;flex-direction:column;align-items:stretch;gap:0;padding:8px 15px;background:#060d29f5;border:1px solid #7089ff;border-radius:16px;box-shadow:0 12px 30px #000b}
+ .nav-right.open{display:flex}
+ .nav-right a{padding:9px 4px}
+ .nav-right>i{height:1px;width:100%}
+ .nav-cluster a.active:after{display:none}
+ .reference-hero{height:790px;min-height:790px;max-height:none}
+ .reference-title{top:7%;width:96%}
+ .reference-title h1{font-size:53px}
+ .latin-title{font-size:30px}
+ .reference-title p{font-size:12px}
+ .reference-solar{background-size:auto 570px;background-position:center 160px;background-repeat:no-repeat}
+ .quick-links{bottom:92px;width:94%;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .quick-links a{height:105px;border-radius:15px}
+ .quick-links a:last-child{grid-column:1/-1;height:88px}
+ .quick-links .qicon{font-size:30px}
+ .quick-links strong{font-size:14px}
+ .quick-links small{font-size:9px}
+ .reference-footer{min-height:76px;padding:8px 3%;gap:5px}
+ .falco-mark{font-size:11px;gap:3px}
+ .footer-motto{font-size:11px;white-space:normal;max-width:48%}
+ .footer-copy{font-size:8px}
+}
