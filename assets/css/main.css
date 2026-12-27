@@ -241,3 +241,30 @@ body{background:#02040d}
  .reference-hero>.reference-solar{background-size:auto 570px!important;background-position:center 160px!important}
  .qicon-svg{width:34px;height:34px}
 }
+
+
+/* Final hero artwork and approved PNG quick-link icons */
+.reference-hero>.reference-title,
+.reference-hero>.reference-footer{display:none!important}
+.reference-hero>.reference-solar{
+ background-image:url('../img/solar_system.png')!important;
+ background-position:center center!important;
+ background-size:100% 100%!important;
+ background-repeat:no-repeat!important;
+}
+.qicon-img{
+ display:block;
+ width:clamp(42px,4.2vw,58px);
+ height:clamp(42px,4.2vw,58px);
+ margin:0 auto 4px;
+ object-fit:contain;
+ filter:drop-shadow(0 0 10px #7caaff66);
+}
+.quick-links a{gap:2px}
+@media(max-width:650px){
+ .reference-hero>.reference-solar{
+  background-size:auto 100%!important;
+  background-position:center center!important;
+ }
+ .qicon-img{width:36px;height:36px}
+}
