@@ -221,3 +221,23 @@ body{background:#02040d}
  .footer-motto{font-size:11px;white-space:normal;max-width:48%}
  .footer-copy{font-size:8px}
 }
+
+/* Fix the solar artwork: override legacy circular galaxy rules */
+.reference-hero>.reference-solar{
+ display:block!important;position:absolute!important;inset:0!important;
+ width:100%!important;height:100%!important;max-width:none!important;
+ aspect-ratio:auto!important;justify-self:stretch!important;
+ background-image:url('../img/solar-system.svg')!important;
+ background-position:center 43%!important;background-size:cover!important;
+ background-repeat:no-repeat!important;clip-path:none!important;
+ border-radius:0!important;overflow:hidden!important;z-index:1!important;
+}
+.reference-hero>.reference-solar:after{z-index:1}
+.center-galaxy-logo svg{width:82%;height:82%;filter:drop-shadow(0 0 8px #b68aff)}
+.qicon-svg{display:block;width:clamp(39px,4.2vw,58px);height:clamp(39px,4.2vw,58px);margin-bottom:4px;filter:drop-shadow(0 0 10px currentColor)}
+.qicon-svg.shield{color:#13efa1}.qicon-svg.microscope{color:#26b8ff}.qicon-svg.cube{color:#39e4dc}.qicon-svg.tools{color:#6cbaff}.qicon-svg.chart{color:#ffd039}
+.quick-links a{background:linear-gradient(145deg,rgba(4,10,43,.98),rgba(3,7,29,.97))!important;border-color:#647fff!important;box-shadow:0 0 8px #879dff,0 0 25px #625dff88,inset 0 0 20px #637dff25!important}
+@media(max-width:650px){
+ .reference-hero>.reference-solar{background-size:auto 570px!important;background-position:center 160px!important}
+ .qicon-svg{width:34px;height:34px}
+}
