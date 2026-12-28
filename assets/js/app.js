@@ -82,10 +82,18 @@ async function auditAndBuild(){const n=Number($("orderInput").value);try{if(!Num
 function downloadBlob(blob,name){
  if(!(blob instanceof Blob))blob=new Blob([blob],{type:"application/octet-stream"});
  if(navigator.msSaveOrOpenBlob){navigator.msSaveOrOpenBlob(blob,name);return}
- const url=URL.createObjectURL(blob),a=document.createElement("a");
- a.href=url;a.download=name;a.rel="noopener";a.style.display="none";
- document.body.appendChild(a);a.click();
- setTimeout(()=>{a.remove();URL.revokeObjectURL(url)},60000);
+ const saveUrl=url=>{
+  const a=document.createElement("a");a.href=url;a.download=name;a.rel="noopener";a.style.display="none";
+  document.body.appendChild(a);a.click();setTimeout(()=>a.remove(),1500);
+ };
+ // Data URLs avoid the blob: protocol, which some mobile browsers cannot hand to their download manager.
+ if(blob.size<=4*1024*1024){
+  const reader=new FileReader();
+  reader.onload=()=>saveUrl(reader.result);
+  reader.onerror=()=>{const url=URL.createObjectURL(blob);saveUrl(url);setTimeout(()=>URL.revokeObjectURL(url),60000)};
+  reader.readAsDataURL(blob);return;
+ }
+ const url=URL.createObjectURL(blob);saveUrl(url);setTimeout(()=>URL.revokeObjectURL(url),60000);
 }
 function download(name,content,mime){
  downloadBlob(new Blob([content],{type:mime}),name);
