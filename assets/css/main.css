@@ -889,3 +889,8 @@ main#home > .section .about-content{
 .matrix-upload-status{flex-basis:100%;font-size:.76rem;color:var(--muted,#9aa6bd);overflow-wrap:anywhere}
 .matrix-upload-status.loaded{color:#65d6a2}
 .matrix-import-field textarea{width:100%}
+
+/* AWFAQI matrix preview: deterministic cell grid (avoids table layout clipping). */
+.matrix-grid{display:grid;grid-template-columns:repeat(var(--matrix-order),minmax(0,1fr));gap:3px;width:min(100%,900px);margin:0 auto;direction:ltr;align-items:stretch;}
+.matrix-cell{display:grid;place-items:center;min-width:0;min-height:0;aspect-ratio:1/1;overflow:visible;border-radius:3px;font:600 clamp(9px,1.5vw,16px)/1.1 Arial,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap;padding:1px;box-sizing:border-box;}
+@media(max-width:650px){.matrix-grid{gap:2px;width:100%;}.matrix-cell{font-size:clamp(8px,2.4vw,13px);border-radius:2px;}}
