@@ -29,7 +29,7 @@ function bindMatrixUpload(kind){
    if(!/\.json$/i.test(selected.name)&&selected.type!=="application/json")throw Error("اختر ملفًا بصيغة JSON.");
    const parsed=JSON.parse(await selected.text());
    const matrix=extractUploadedMatrix(parsed,kind);
-   target.value=JSON.stringify(matrix);target.dataset.userEdited="true";$("orderInput").value=matrix.length;
+   target.value=JSON.stringify(matrix);target.dataset.userEdited="true";delete target.dataset.repositoryLoadedRank;$("orderInput").value=matrix.length;
    status.textContent=selected.name+" · "+matrix.length+"×"+matrix.length;status.classList.add("loaded");
    const other=kind==="R"?$("qInput"):$("rInput");
    try{const otherMatrix=JSON.parse(other.value);if(otherMatrix.length!==matrix.length)status.textContent+=" · تنبيه: بُعد "+(kind==="R"?"Q":"R")+" مختلف";}catch{}
@@ -39,13 +39,14 @@ function bindMatrixUpload(kind){
  });
 }
 bindMatrixUpload("R");bindMatrixUpload("Q");
+["rInput","qInput"].forEach(id=>$(id)?.addEventListener("input",()=>{const field=$(id);field.dataset.userEdited="true";delete field.dataset.repositoryLoadedRank;}));
 function isPermutation(a,n){return a.length===n&&new Set(a).size===n&&a.every(v=>Number.isInteger(v)&&v>=1&&v<=n)}
 function setExportEnabled(on){["downloadJson","downloadCsv","downloadXlsx","downloadPng","downloadSvg","downloadPdf"].forEach(id=>{const el=$(id);if(el)el.disabled=!on})}
 async function ensureRepositoryMatrices(n){
  async function ensure(kind){
   const id=kind.toLowerCase()+"Input",status=$(kind.toLowerCase()+"UploadStatus"),field=$(id);
   let current=null;
-  try{current=parseMatrix(id);if(current.length===n)return current;}catch{}
+  try{current=parseMatrix(id);if(current.length===n&&(field.dataset.userEdited==="true"||field.dataset.repositoryLoadedRank===String(n)))return current;}catch{}
   if(field.dataset.userEdited==="true")throw Error("مصفوفة "+kind+" التي أدخلتها يدويًا لا تطابق البُعد "+n+"؛ راجعها أو ارفع ملفًا صحيحًا.");
   const url="data/matrices/"+kind+"/"+kind+"_"+n+".json?v=20261228-auto-rq1";
   const response=await fetch(url,{cache:"no-store"});
@@ -53,7 +54,7 @@ async function ensureRepositoryMatrices(n){
   const data=await response.json();
   const matrix=extractUploadedMatrix(data,kind);
   if(matrix.length!==n)throw Error("بُعد ملف "+kind+" في المستودع لا يطابق الرتبة المطلوبة.");
-  field.value=JSON.stringify(matrix);field.dataset.userEdited="false";
+  field.value=JSON.stringify(matrix);field.dataset.userEdited="false";field.dataset.repositoryLoadedRank=String(n);
   if(status){status.textContent=kind+"_"+n+".json · تم التحميل من المكتبة";status.classList.add("loaded");}
   return matrix;
  }
