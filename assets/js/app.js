@@ -150,7 +150,32 @@ async function exportPdf(matrix,name,rankMap,mode,areaId="exportDownloadArea"){
  await downloadBlob(doc.output("blob"),name,areaId);
 }
 function searchLibrary(){const raw=$("rankSearch").value.trim(),n=Number(raw);if(!raw||!Number.isInteger(n)||n<2){$("rankGrid").hidden=true;$("rankGrid").removeAttribute("data-search-results");$("libraryView").hidden=true;$("libraryNote").textContent="أدخل بُعدًا صحيحًا مثل 18 أو 100 ثم اضغط بحث.";return}const found=ranks.some(x=>Number(x.order??x.rank)===n)||fallbackOrders.includes(n);$("libraryEmpty").hidden=true;$("rankGrid").hidden=false;$("rankGrid").setAttribute("data-search-results","true");$("rankGrid").innerHTML="";$("libraryView").hidden=true;if(!found){$("rankGrid").innerHTML='<div class="empty">لا يوجد سجل لهذا البُعد في فهرس المشروع.</div>';return}const type=$("matrixType").value;libraryOrder=n;libraryType=type;$("rankGrid").innerHTML='<button class="rank-card" id="openSearchedMatrix"><b>'+n+' × '+n+'</b><small>'+(type==="R"?"مصفوفة الرتب R":type==="Q"?"مصفوفة المواضع Q":"الوفق النهائي A")+'</small><span class="card-tag">اضغط لتحميل المصفوفة</span></button>';$("openSearchedMatrix").addEventListener("click",()=>loadMatrix(n,type));$("libraryNote").textContent="عُثر على سجل البُعد "+n+". لن تُحمّل المصفوفة إلا عند فتح نتيجة البحث."}
-async function loadMatrix(n,type){$("libraryView").hidden=false;$("libraryTitle").textContent=type+" — "+n+" × "+n;$("libraryFileStatus").textContent="جارٍ التحميل";try{if(!apiBase())throw Error("خادم Python غير مربوط بعد. لا تُعرض ملفات R/Q/A من مستودع عام حتى لا تتجاوز الصلاحيات.");let res;if(sessionStorage.getItem("awfaqiScopedToken")){res=await fetch(apiBase()+"/access/files/"+n+"/"+type,{headers:{Authorization:"Bearer "+sessionStorage.getItem("awfaqiScopedToken")}})}else if(apiToken()){res=await fetch(apiBase()+"/files/"+n+"/"+type,{headers:{Authorization:"Bearer "+apiToken()}})}else{throw Error("يلزم إذن صالح لهذا الملف؛ سجّل الدخول أو اطلب الوصول ثم أدخل رمز الموافقة.")}if(!res.ok)throw Error("الخادم رفض الوصول إلى الملف (HTTP "+res.status+")");const data=await res.json();libraryMatrix=data.matrix||data[type]||data;libraryOrder=n;libraryType=type;libraryRankMap=type==="R"?libraryMatrix:(type==="A"?(data.R||libraryMatrix.map(row=>row.map(v=>Math.floor((v-1)/n)+1))):null);if(type==="Q"&&apiToken()){try{const rd=await apiCall("/files/"+n+"/R");libraryRankMap=rd.matrix||rd.R||rd}catch{libraryRankMap=null}}renderMatrix(libraryMatrix,$("libraryMatrix"),$("libraryColorMode").value,libraryRankMap);$("libraryFileStatus").textContent="تم التحميل";$("libraryNote").textContent="تم تحميل "+type+" للبعد "+n+" من الخادم المحمي."}catch(e){libraryMatrix=null;libraryRankMap=null;$("libraryFileStatus").textContent="البيانات غير متاحة";$("libraryMatrix").innerHTML='<div class="empty">'+e.message+'</div>';$("libraryNote").textContent="يتطلب تحميل الملف خادمًا متصلًا وإذنًا صالحًا."}}
+async function loadMatrix(n,type){
+ $("libraryView").hidden=false;$("libraryTitle").textContent=type+" — "+n+" × "+n;$("libraryFileStatus").textContent="جارٍ التحميل";
+ try{
+  if(!apiBase())throw Error("خادم Python غير مربوط بعد. لا تُعرض ملفات R/Q/A من مستودع عام حتى لا تتجاوز الصلاحيات.");
+  const scopedToken=sessionStorage.getItem("awfaqiScopedToken")||"";
+  let scopedScope=null;try{scopedScope=JSON.parse(sessionStorage.getItem("awfaqiScopedScope")||"null")}catch{}
+  let res;
+  if(scopedToken){
+   if(!scopedScope||Number(scopedScope.order)!==n||scopedScope.file_kind!==type)throw Error("رمز الوصول الحالي مخصص لملف آخر؛ اطلب إذنًا مطابقًا لهذا البُعد ونوع المصفوفة.");
+   res=await fetch(apiBase()+"/access/files/"+n+"/"+type,{headers:{Authorization:"Bearer "+scopedToken}});
+  }else if(apiToken()){
+   res=await fetch(apiBase()+"/files/"+n+"/"+type,{headers:{Authorization:"Bearer "+apiToken()}});
+  }else throw Error("يلزم إذن صالح لهذا الملف؛ سجّل الدخول أو اطلب الوصول ثم أدخل رمز الموافقة.");
+  if(!res.ok)throw Error("الخادم رفض الوصول إلى الملف (HTTP "+res.status+")");
+  if(scopedToken&&scopedScope.action==="download"){
+   const blob=await res.blob();await downloadBlob(blob,type+"-n"+n+".json","libraryDownloadArea");
+   $("libraryFileStatus").textContent="الملف جاهز للتنزيل";$("libraryNote").textContent="تم تجهيز تنزيل "+type+" للبعد "+n+". اضغط رابط التنزيل الظاهر أسفل المصفوفة.";
+   return;
+  }
+  const data=await res.json();libraryMatrix=data.matrix||data[type]||data;libraryOrder=n;libraryType=type;
+  libraryRankMap=type==="R"?libraryMatrix:(type==="A"?(data.R||libraryMatrix.map(row=>row.map(v=>Math.floor((v-1)/n)+1))):null);
+  if(type==="Q"&&apiToken()){try{const rd=await apiCall("/files/"+n+"/R");libraryRankMap=rd.matrix||rd.R||rd}catch{libraryRankMap=null}}
+  renderMatrix(libraryMatrix,$("libraryMatrix"),$("libraryColorMode").value,libraryRankMap);
+  $("libraryFileStatus").textContent="تم التحميل";$("libraryNote").textContent="تم تحميل "+type+" للبعد "+n+" من الخادم المحمي.";
+ }catch(e){libraryMatrix=null;libraryRankMap=null;$("libraryFileStatus").textContent="البيانات غير متاحة";$("libraryMatrix").innerHTML='<div class="empty">'+e.message+'</div>';$("libraryNote").textContent="يتطلب تحميل الملف خادمًا متصلًا وإذنًا صالحًا."}
+}
 $("buildBtn").addEventListener("click",()=>{auditAndBuild()});
 $("exportColorMode").addEventListener("change",()=>{if(latestMatrix)renderMatrix(latestMatrix.A,$("matrixOutput"),$("exportColorMode").value,latestMatrix.R)});
 function selectedExport(){if(!latestMatrix||!latestMatrix.passed_full_audit)throw Error("لا يمكن التصدير قبل اجتياز جميع فحوص التدقيق.");const key=$("exportMatrixType").value;if(!latestMatrix[key])throw Error("المصفوفة المحددة غير متاحة.");return {key,matrix:latestMatrix[key],rankMap:key==="R"?latestMatrix.R:latestMatrix.R,name:"AWFAQI-"+key+"-n"+latestMatrix.order,mode:$("exportColorMode").value}}
@@ -178,7 +203,7 @@ async function apiCall(path,options={}){if(!apiBase())throw Error("أدخل را
 function backendMessage(message,ok=false){const el=$("backendStatus");if(el){el.textContent=message;el.className="status-chip "+(ok?"pass":"fail")}}
 $("healthBtn")?.addEventListener("click",async()=>{try{const d=await apiCall("/health");backendMessage(d.status==="ok"?"الخادم يعمل":"استجابة غير متوقعة",d.status==="ok")}catch(e){backendMessage(e.message)}});
 $("loginBtn")?.addEventListener("click",async()=>{try{const d=await apiCall("/auth/login",{method:"POST",body:JSON.stringify({username:$("loginUsername").value.trim(),password:$("loginPassword").value})});sessionStorage.setItem("awfaqiToken",d.access_token);$("loginPassword").value="";backendMessage("تم تسجيل الدخول · "+d.role,true)}catch(e){backendMessage(e.message)}});
-$("logoutBtn")?.addEventListener("click",()=>{sessionStorage.removeItem("awfaqiToken");backendMessage("تم تسجيل الخروج",true)});
+$("logoutBtn")?.addEventListener("click",()=>{sessionStorage.removeItem("awfaqiToken");sessionStorage.removeItem("awfaqiScopedToken");sessionStorage.removeItem("awfaqiScopedScope");backendMessage("تم تسجيل الخروج",true)});
 $("buildBtn")?.addEventListener("click",async()=>{if(!apiToken()||!apiBase())return;try{const order=Number($("orderInput").value);const matrices=await ensureRepositoryMatrices(order);const d=await apiCall("/api/build",{method:"POST",body:JSON.stringify({order,R:matrices.R,Q:matrices.Q})});latestMatrix={...d,checks:Object.entries(d.checks).map(([label,ok])=>({label,ok}))};renderMatrix(d.A,$("matrixOutput"),$("exportColorMode").value,d.R);$("auditOutput").innerHTML=Object.entries(d.checks).map(([label,ok])=>'<div class="audit-line '+(ok?"ok":"bad")+'">'+(ok?"✓":"✕")+' '+label+'</div>').join("");$("resultStatus").textContent=d.passed_full_audit?"اجتاز التدقيق الكامل":"لم يجتز التدقيق";$("resultStatus").className="status-chip "+(d.passed_full_audit?"pass":"fail");setExportEnabled(Boolean(d.passed_full_audit));$("saveExperiment").disabled=!d.passed_full_audit;$("approveCandidateBtn").disabled=true;lastSavedExperimentId=null;backendMessage(d.passed_full_audit?"اكتمل التدقيق عبر الخادم":"فشل التدقيق الكامل عبر الخادم",Boolean(d.passed_full_audit))}catch(e){$("resultStatus").textContent="فشل تدقيق الخادم";$("auditOutput").innerHTML='<div class="audit-line bad">'+e.message+'</div>';backendMessage(e.message)}});
 let lastSavedExperimentId=null;
 $("saveExperiment")?.addEventListener("click",async()=>{if(!latestMatrix)return;try{const d=await apiCall("/api/experiments",{method:"POST",body:JSON.stringify({kind:"build",title:"تجربة بناء رتبة "+latestMatrix.order,payload:latestMatrix,audit_passed:Boolean(latestMatrix.passed_full_audit)})});if(!d.audit_passed){lastSavedExperimentId=null;$("approveCandidateBtn").disabled=true;backendMessage("حُفظت التجربة لكن تدقيق الخادم لم يجتزها؛ لا يمكن اعتمادها",false);return}lastSavedExperimentId=d.id;$("approveCandidateBtn").disabled=false;backendMessage("حُفظت التجربة واجتازت تدقيق الخادم: "+d.id,true)}catch(e){backendMessage(e.message)}});
@@ -229,6 +254,7 @@ $("redeemCodeBtn")?.addEventListener("click",async()=>{
   try{
     const d=await apiCall("/access/redeem",{method:"POST",body:JSON.stringify({code:$("redeemCode").value.trim()})});
     sessionStorage.setItem("awfaqiScopedToken",d.access_token);
+    sessionStorage.setItem("awfaqiScopedScope",JSON.stringify(d.scope));
     $("redeemCode").value="";
     $("redeemFeedback").textContent="تم تفعيل الإذن مؤقتًا للملف "+d.scope.file_kind+" للبعد "+d.scope.order+". ابحث عنه في المكتبة لفتحه.";
   }catch(e){$("redeemFeedback").textContent=e.message}
@@ -255,6 +281,13 @@ $("reviewCandidatesBtn")?.addEventListener("click",async()=>{
   }catch(e){$("candidateList").textContent=e.message}
 });
 
+
+$("loadAuditLogBtn")?.addEventListener("click",async()=>{
+ try{
+  const d=await apiCall("/admin/audit-log");
+  $("auditLogOutput").innerHTML=d.items.map(x=>'<div class="audit-line"><b>'+safeText(x.action)+'</b> · '+safeText(x.target||"—")+' · '+safeText(new Date(x.created_at*1000).toLocaleString("ar-EG"))+' · '+safeText(x.details)+'</div>').join("")||"لا توجد عمليات مسجلة";
+ }catch(e){$("auditLogOutput").textContent=e.message}
+});
 $("loadExperimentsBtn")?.addEventListener("click",async()=>{
   try{
     const d=await apiCall("/api/experiments");
