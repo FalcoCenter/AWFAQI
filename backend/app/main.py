@@ -199,6 +199,24 @@ def audit_experiment_payload(kind: str, payload: dict[str, Any]) -> bool:
         return False
 
 
+def repository_sources_match(order: int, R: list[list[int]], Q: list[list[int]]) -> bool:
+    """Require immutable R/Q source files on the private matrix store before final approval."""
+    if type(order) is not int or not 2 <= order <= 1000:
+        return False
+    root = MATRIX_ROOT.resolve()
+    for kind, expected in (("R", R), ("Q", Q)):
+        path = (root / kind / f"n{order}.json").resolve()
+        if root not in path.parents or not path.is_file():
+            return False
+        try:
+            stored = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            return False
+        if not isinstance(stored, dict) or stored.get("order") != order or stored.get("type") != kind or stored.get("matrix") != expected:
+            return False
+    return True
+
+
 @app.post("/api/experiments", status_code=201)
 def save_experiment(request: ExperimentRequest, user=Depends(current_user)):
     # audit_passed in the request is informational only; the server derives its own result.
@@ -229,6 +247,8 @@ def decide_experiment(experiment_id: str, request: ExperimentDecision, user=Depe
         server_audit_passed = audit_experiment_payload(row["kind"], payload)
         if request.decision == "approve" and not server_audit_passed:
             raise HTTPException(409, "The stored candidate does not pass a fresh server-side mathematical audit")
+        if request.decision == "approve" and not repository_sources_match(payload.get("order"), payload.get("R"), payload.get("Q")):
+            raise HTTPException(409, "The exact R and Q source matrices must be ingested into the private repository store before approval")
         status = "approved" if request.decision == "approve" else "rejected"
         c.execute("UPDATE experiments SET audit_passed=?,approval_status=?,approved_by=?,approved_at=? WHERE id=?",
                   (int(server_audit_passed),status,user["id"] if status=="approved" else None,int(time.time()) if status=="approved" else None,experiment_id))
