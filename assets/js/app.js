@@ -88,7 +88,7 @@ function downloadBlob(blob,name){
  setTimeout(()=>{a.remove();URL.revokeObjectURL(url)},60000);
 }
 function download(name,content,mime){
- downloadBlob(new Blob(["\\uFEFF",content],{type:mime}),name);
+ downloadBlob(new Blob([content],{type:mime}),name);
 }
 function exportXlsx(matrix,name,rankMap,mode){
  if(!window.XLSX){throw Error("مكتبة XLSX غير متاحة حاليًا؛ تحقق من اتصال الإنترنت ثم أعد المحاولة.")}
@@ -117,7 +117,8 @@ function exportPng(matrix,name,rankMap,mode){
   ctx.strokeStyle="#111";ctx.lineWidth=mode==="bw"?1.5:1;ctx.strokeRect(x,y,cell,cell);
   ctx.fillStyle="#111";ctx.fillText(String(v),x+cell/2,y+cell/2);
  }));
- canvas.toBlob(blob=>{if(blob)downloadBlob(blob,name);else download(name,canvas.toDataURL("image/png"),"text/plain") },"image/png");
+ if(canvas.toBlob){canvas.toBlob(blob=>{if(blob)downloadBlob(blob,name);else throw Error("تعذر تجهيز صورة PNG.");},"image/png");}
+ else{const raw=atob(canvas.toDataURL("image/png").split(",")[1]),bytes=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);downloadBlob(new Blob([bytes],{type:"image/png"}),name);}
 }
 function exportSvg(matrix,name,rankMap,mode){
  const n=matrix.length,cell=64,pad=18,w=n*cell+pad*2,h=n*cell+pad*2;
@@ -149,7 +150,7 @@ $("buildBtn").addEventListener("click",()=>{auditAndBuild()});
 $("exportColorMode").addEventListener("change",()=>{if(latestMatrix)renderMatrix(latestMatrix.A,$("matrixOutput"),$("exportColorMode").value,latestMatrix.R)});
 function selectedExport(){if(!latestMatrix)throw Error("أنشئ الوفق واجتز الفحوص أولًا.");const key=$("exportMatrixType").value;if(!latestMatrix[key])throw Error("المصفوفة المحددة غير متاحة.");return {key,matrix:latestMatrix[key],rankMap:key==="R"?latestMatrix.R:latestMatrix.R,name:"AWFAQI-"+key+"-n"+latestMatrix.order,mode:$("exportColorMode").value}}
 function runExport(action){try{action();$("resultStatus").textContent="تم تجهيز ملف التصدير";$("resultStatus").className="status-chip pass"}catch(e){$("resultStatus").textContent="تعذر التصدير";$("resultStatus").className="status-chip fail";$("auditOutput").insertAdjacentHTML("beforeend",'<div class="audit-line bad">'+String(e.message).replace(/[<>&"]/g,ch=>({"<":"&lt;",">":"&gt;","&":"&amp;",'"':"&quot;"}[ch]))+'</div>')}}
-$("downloadJson").addEventListener("click",()=>runExport(()=>{const x=selectedExport();download(x.name+".json",JSON.stringify({order:latestMatrix.order,section:x.key,matrix:x.matrix},null,2),"application/json;charset=utf-8")}));
+$("downloadJson").addEventListener("click",()=>runExport(()=>{const x=selectedExport();downloadBlob(new Blob([JSON.stringify({order:latestMatrix.order,section:x.key,matrix:x.matrix},null,2)],{type:"application/json;charset=utf-8"}),x.name+".json")}));
 $("downloadCsv").addEventListener("click",()=>runExport(()=>{const x=selectedExport();download(x.name+".csv",x.matrix.map(r=>r.join(",")).join("\r\n"),"text/csv;charset=utf-8")}));
 $("downloadXlsx").addEventListener("click",()=>runExport(()=>{const x=selectedExport();exportXlsx(x.matrix,x.name+".xlsx",x.rankMap,x.mode)}));
 $("downloadPng").addEventListener("click",()=>runExport(()=>{const x=selectedExport();exportPng(x.matrix,x.name+".png",x.rankMap,x.mode)}));
