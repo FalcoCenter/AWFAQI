@@ -258,7 +258,7 @@ $("redeemCodeBtn")?.addEventListener("click",async()=>{
     sessionStorage.setItem("awfaqiScopedToken",d.access_token);
     sessionStorage.setItem("awfaqiScopedScope",JSON.stringify(d.scope));
     $("redeemCode").value="";
-    $("redeemFeedback").textContent="تم تفعيل الإذن مؤقتًا للملف "+d.scope.file_kind+" للبعد "+d.scope.order+". ابحث عنه في المكتبة لفتحه.";
+    $("redeemFeedback").textContent="تم تفعيل إذن "+(d.scope.action==="download"?"تحميل":"عرض")+" الملف "+d.scope.file_kind+" للبعد "+d.scope.order+". ابحث عنه في المكتبة لتنفيذ الإذن.";
   }catch(e){$("redeemFeedback").textContent=e.message}
 });
 
