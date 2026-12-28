@@ -726,3 +726,45 @@ main#home > .section .about-content{
   .reference-hero>.quick-links a::after,
   .reference-hero>.quick-links .qicon-img{transition:none!important}
 }
+
+
+/* HOME HERO: reveal the animated atomic core and its orbiting planets */
+.reference-hero>.reference-solar{
+  background-image:none!important;
+  background-color:transparent!important;
+  display:grid!important;place-items:center!important;
+  overflow:hidden!important;
+}
+.reference-hero>.reference-solar:after{
+  z-index:1;
+  background:
+    radial-gradient(ellipse at center,transparent 34%,rgba(2,5,18,.12) 72%,rgba(2,5,18,.42) 100%),
+    linear-gradient(180deg,rgba(1,3,15,.04),transparent 58%,rgba(1,4,20,.22));
+}
+.reference-solar .atomic-stage{
+  z-index:2;
+  width:min(68vw,590px)!important;
+  height:min(68vw,590px)!important;
+  transform:none!important;
+}
+.reference-solar .atomic-core{
+  width:54%!important;height:54%!important;
+  position:relative;z-index:4;
+}
+.reference-solar .energy-halo{width:61%;height:61%;z-index:2}
+.reference-solar .energy-orbit{z-index:5}
+.reference-solar .core-pulse{z-index:3}
+.reference-solar .planet-track{z-index:6}
+.reference-solar .planet-track-one{width:112%;height:44%}
+.reference-solar .planet-track-two{width:94%;height:62%}
+.reference-solar .planet-track-three{width:124%;height:35%}
+@media(max-width:650px){
+  .reference-solar .atomic-stage{
+    width:min(94vw,440px)!important;height:min(94vw,440px)!important;
+    transform:translateY(-3%)!important;
+  }
+  .reference-solar .atomic-core{width:56%!important;height:56%!important}
+  .reference-solar .planet-track-one{width:108%;height:43%}
+  .reference-solar .planet-track-two{width:92%;height:59%}
+  .reference-solar .planet-track-three{width:120%;height:34%}
+}
