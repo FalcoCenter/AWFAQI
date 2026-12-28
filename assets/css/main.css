@@ -894,3 +894,9 @@ main#home > .section .about-content{
 .matrix-grid{display:grid;grid-template-columns:repeat(var(--matrix-order),minmax(0,1fr));gap:3px;width:min(100%,900px);margin:0 auto;direction:ltr;align-items:stretch;}
 .matrix-cell{display:grid;place-items:center;min-width:0;min-height:0;aspect-ratio:1/1;overflow:visible;border-radius:3px;font:600 clamp(9px,1.5vw,16px)/1.1 Arial,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap;padding:1px;box-sizing:border-box;}
 @media(max-width:650px){.matrix-grid{gap:2px;width:100%;}.matrix-cell{font-size:clamp(8px,2.4vw,13px);border-radius:2px;}}
+
+
+/* Matrix preview: preserve readable cell widths and scroll large orders instead of squeezing digits. */
+.matrix-output{max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;}
+.matrix-grid{grid-template-columns:repeat(var(--matrix-order),minmax(var(--matrix-cell-min,32px),1fr));width:max-content;min-width:100%;max-width:none;justify-self:start;}
+@media(max-width:650px){.matrix-grid{width:max-content;min-width:100%;}}
