@@ -1,4 +1,5 @@
 const $=id=>document.getElementById(id);
+let activeDownloadUrl=null;
 let ranks=[],latestMatrix=null,libraryMatrix=null,libraryRankMap=null,libraryOrder=null,libraryType="A";
 const initialGrid=document.getElementById("rankGrid");if(initialGrid){initialGrid.innerHTML="";initialGrid.hidden=true;initialGrid.removeAttribute("data-search-results")}
 const fallbackOrders=[4,5,6,7,8,9,10,18,20,30,40,50,60,70,80,90,100,200,300,400,500,600,700,800,900,1000];
@@ -79,22 +80,23 @@ async function ensureRepositoryMatrices(n,forceReload=false){
  return {R,Q};
 }
 async function auditAndBuild(){const n=Number($("orderInput").value);try{if(!Number.isInteger(n)||n<2||n>1000)throw Error("اختر بُعدًا صحيحًا من 2 إلى 1000.");const loaded=await ensureRepositoryMatrices(n);const R=loaded.R,Q=loaded.Q;if(R.length!==n||Q.length!==n)throw Error("بُعد R وQ يجب أن يطابق n.");if([...R,...Q].some(row=>row.some(v=>!Number.isInteger(v))))throw Error("يجب أن تحتوي R وQ على أعداد صحيحة فقط.");const Rvalid=lines(R).every(line=>isPermutation(line,n));const qTarget=n*(n+1)/2;const Qvalid=lines(Q).every(line=>line.reduce((a,b)=>a+b,0)===qTarget)&&Q.every(row=>row.every(v=>Number.isInteger(v)&&v>=1&&v<=n));const perRank=Array.from({length:n},(_,k)=>Q.flatMap((row,i)=>row.filter((v,j)=>R[i][j]===k+1))).every(values=>values.length===n&&isPermutation(values,n));const A=R.map((row,i)=>row.map((v,j)=>n*(v-1)+Q[i][j]));const all=A.flat();const unique=new Set(all).size===n*n&&all.every(v=>Number.isInteger(v)&&v>=1&&v<=n*n);const magic=n*(n*n+1)/2;const Amagic=lines(A).every(line=>line.reduce((a,b)=>a+b,0)===magic);const noRankRepeats=lines(R).every(line=>new Set(line).size===n);const checks=[["صفوف وأعمدة وقطرا R تبديلات للأعداد 1..n",Rvalid],["مجاميع صفوف وأعمدة وقطري Q تساوي n(n+1)/2",Qvalid],["قيم Q من 1 إلى n وتستخدم كل موضع مرة داخل كل رتبة في R",perRank],["A تحتوي الأعداد 1..n² مرة واحدة",unique],["مجاميع صفوف وأعمدة وقطري A تساوي الثابت السحري",Amagic],["لا تتكرر أي رتبة في صف أو عمود أو قطر في A",noRankRepeats]];latestMatrix={order:n,R,Q,A,checks:checks.map(([label,ok])=>({label,ok})),magic_constant:magic,passed_full_audit:checks.every(x=>x[1])};renderMatrix(A,$("matrixOutput"),$("exportColorMode").value,R);$("auditOutput").innerHTML=checks.map(([label,ok])=>'<div class="audit-line '+(ok?"ok":"bad")+'">'+(ok?"✓":"✕")+' '+label+'</div>').join("");const passed=checks.every(x=>x[1]);$("resultStatus").textContent=passed?"اجتاز الفحوص الأولية":"يحتاج مراجعة";$("resultStatus").className="status-chip "+(passed?"pass":"fail");setExportEnabled(true)}catch(e){$("resultStatus").textContent="خطأ في المدخلات";$("resultStatus").className="status-chip fail";$("auditOutput").innerHTML='<div class="audit-line bad">'+e.message+'</div>';latestMatrix=null;setExportEnabled(false)}}
-async function downloadBlob(blob,name){
+async function downloadBlob(blob,name,areaId="exportDownloadArea"){
  if(!(blob instanceof Blob))blob=new Blob([blob],{type:"application/octet-stream"});
  if(navigator.msSaveOrOpenBlob){navigator.msSaveOrOpenBlob(blob,name);return "download-started";}
- if(typeof File!=="undefined"&&navigator.share&&navigator.canShare){
-  try{const file=new File([blob],name,{type:blob.type||"application/octet-stream"});if(navigator.canShare({files:[file]})){await navigator.share({files:[file],title:name});return "shared";}}catch(e){if(e.name==="AbortError")return "cancelled";}
- }
- const area=$("exportDownloadArea")||$("auditOutput");area.innerHTML="";
- const a=document.createElement("a");let url;
- if(blob.size<=3*1024*1024){url=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(reader.error||Error("تعذر تجهيز الملف"));reader.readAsDataURL(blob);});}
- else{url=URL.createObjectURL(blob);}
- a.href=url;a.download=name;a.textContent="اضغط هنا لتنزيل الملف: "+name;a.className="btn btn-primary";a.style.display="inline-flex";a.style.margin="8px 0";a.setAttribute("target","_blank");area.appendChild(a);
- const note=document.createElement("div");note.className="audit-line";note.textContent="إذا ظهرت رسالة «بروتوكول غير مدعوم»، افتح صفحة أوفاقي في Google Chrome أو Firefox ثم اضغط رابط التنزيل.";area.appendChild(note);
+ if(typeof URL==="undefined"||typeof URL.createObjectURL!=="function")throw Error("هذا المتصفح لا يدعم تنزيل الملفات الآمن؛ افتح أوفاقي في Chrome أو Firefox.");
+ const area=$(areaId)||$("exportDownloadArea")||$("auditOutput");
+ if(activeDownloadUrl){try{URL.revokeObjectURL(activeDownloadUrl)}catch{}}
+ activeDownloadUrl=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+ a.href=activeDownloadUrl;a.download=name;a.textContent="اضغط هنا لتنزيل الملف: "+name;
+ a.className="btn btn-primary";a.style.display="inline-flex";a.style.margin="8px 0";
+ const note=document.createElement("div");note.className="audit-line";
+ note.textContent="اضغط رابط التنزيل أعلاه مباشرة. لا تفتح الرابط في نافذة جديدة.";
+ area.replaceChildren(a,note);
  return "link-ready";
 }
-async function download(name,content,mime){return downloadBlob(new Blob([content],{type:mime}),name)}
-async function exportXlsx(matrix,name,rankMap,mode){
+async function download(name,content,mime,areaId="exportDownloadArea"){return downloadBlob(new Blob([content],{type:mime}),name,areaId)}
+async function exportXlsx(matrix,name,rankMap,mode,areaId="exportDownloadArea"){
  if(!window.XLSX){throw Error("مكتبة XLSX غير متاحة حاليًا؛ تحقق من اتصال الإنترنت ثم أعد المحاولة.")}
  const n=matrix.length,ws=XLSX.utils.aoa_to_sheet(matrix);
  ws["!cols"]=Array.from({length:n},()=>({wch:Math.max(6,String(n*n).length+2)}));
@@ -107,9 +109,9 @@ async function exportXlsx(matrix,name,rankMap,mode){
  }
  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"Matrix");
  const bytes=XLSX.write(wb,{bookType:"xlsx",type:"array"});
- await downloadBlob(new Blob([bytes],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}),name);
+ await downloadBlob(new Blob([bytes],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}),name,areaId);
 }
-async function exportPng(matrix,name,rankMap,mode){
+async function exportPng(matrix,name,rankMap,mode,areaId="exportDownloadArea"){
  const n=matrix.length,cell=Math.max(32,Math.min(72,900/n)),pad=24,canvas=document.createElement("canvas");
  canvas.width=n*cell+pad*2;canvas.height=n*cell+pad*2;
  const ctx=canvas.getContext("2d");if(!ctx)throw Error("تعذر إنشاء صورة PNG على هذا المتصفح.");
@@ -123,7 +125,7 @@ async function exportPng(matrix,name,rankMap,mode){
  }));
  const blob=await new Promise((resolve,reject)=>{if(canvas.toBlob){canvas.toBlob(value=>value?resolve(value):reject(Error("تعذر تجهيز صورة PNG.")),"image/png");}else{try{const raw=atob(canvas.toDataURL("image/png").split(",")[1]),bytes=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);resolve(new Blob([bytes],{type:"image/png"}));}catch(e){reject(e);}}});await downloadBlob(blob,name);
 }
-async function exportSvg(matrix,name,rankMap,mode){
+async function exportSvg(matrix,name,rankMap,mode,areaId="exportDownloadArea"){
  const n=matrix.length,cell=64,pad=18,w=n*cell+pad*2,h=n*cell+pad*2;
  const parts=['<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'">','<rect width="100%" height="100%" fill="#fff"/>'];
  matrix.forEach((row,r)=>row.forEach((v,c)=>{
@@ -132,9 +134,9 @@ async function exportSvg(matrix,name,rankMap,mode){
   parts.push('<rect x="'+x+'" y="'+y+'" width="'+cell+'" height="'+cell+'" fill="'+fill+'" stroke="#111" stroke-width="1.5"/>');
   parts.push('<text x="'+(x+cell/2)+'" y="'+(y+cell/2)+'" dominant-baseline="middle" text-anchor="middle" font-family="Arial,sans-serif" font-size="22" font-weight="600" fill="#111">'+v+'</text>');
  }));
- parts.push("</svg>");await downloadBlob(new Blob([parts.join("")],{type:"image/svg+xml;charset=utf-8"}),name);
+ parts.push("</svg>");await downloadBlob(new Blob([parts.join("")],{type:"image/svg+xml;charset=utf-8"}),name,areaId);
 }
-async function exportPdf(matrix,name,rankMap,mode){
+async function exportPdf(matrix,name,rankMap,mode,areaId="exportDownloadArea"){
  const PDF=window.jspdf&&window.jspdf.jsPDF;if(!PDF)throw Error("مكتبة PDF لم تُحمّل. تحقق من الاتصال بالإنترنت ثم أعد المحاولة.");
  const n=matrix.length,cell=Math.max(4,Math.min(42,720/n)),pad=24,size=n*cell+pad*2;
  const doc=new PDF({orientation:"portrait",unit:"pt",format:[size,size],compress:true});
@@ -145,7 +147,7 @@ async function exportPdf(matrix,name,rankMap,mode){
   doc.setDrawColor(25,25,25);doc.rect(x,y,cell,cell,"FD");
   doc.setTextColor(17,17,17);doc.setFontSize(Math.max(3,Math.min(18,cell*.36)));doc.text(String(v),x+cell/2,y+cell/2,{align:"center",baseline:"middle"});
  }));
- await downloadBlob(doc.output("blob"),name);
+ await downloadBlob(doc.output("blob"),name,areaId);
 }
 function searchLibrary(){const raw=$("rankSearch").value.trim(),n=Number(raw);if(!raw||!Number.isInteger(n)||n<2){$("rankGrid").hidden=true;$("rankGrid").removeAttribute("data-search-results");$("libraryView").hidden=true;$("libraryNote").textContent="أدخل بُعدًا صحيحًا مثل 18 أو 100 ثم اضغط بحث.";return}const found=ranks.some(x=>Number(x.order??x.rank)===n)||fallbackOrders.includes(n);$("libraryEmpty").hidden=true;$("rankGrid").hidden=false;$("rankGrid").setAttribute("data-search-results","true");$("rankGrid").innerHTML="";$("libraryView").hidden=true;if(!found){$("rankGrid").innerHTML='<div class="empty">لا يوجد سجل لهذا البُعد في فهرس المشروع.</div>';return}const type=$("matrixType").value;libraryOrder=n;libraryType=type;$("rankGrid").innerHTML='<button class="rank-card" id="openSearchedMatrix"><b>'+n+' × '+n+'</b><small>'+(type==="R"?"مصفوفة الرتب R":type==="Q"?"مصفوفة المواضع Q":"الوفق النهائي A")+'</small><span class="card-tag">اضغط لتحميل المصفوفة</span></button>';$("openSearchedMatrix").addEventListener("click",()=>loadMatrix(n,type));$("libraryNote").textContent="عُثر على سجل البُعد "+n+". لن تُحمّل المصفوفة إلا عند فتح نتيجة البحث."}
 async function loadMatrix(n,type){$("libraryView").hidden=false;$("libraryTitle").textContent=type+" — "+n+" × "+n;$("libraryFileStatus").textContent="جارٍ التحميل";try{if(!apiBase())throw Error("خادم Python غير مربوط بعد. لا تُعرض ملفات R/Q/A من مستودع عام حتى لا تتجاوز الصلاحيات.");let res;if(sessionStorage.getItem("awfaqiScopedToken")){res=await fetch(apiBase()+"/access/files/"+n+"/"+type,{headers:{Authorization:"Bearer "+sessionStorage.getItem("awfaqiScopedToken")}})}else if(apiToken()){res=await fetch(apiBase()+"/files/"+n+"/"+type,{headers:{Authorization:"Bearer "+apiToken()}})}else{throw Error("يلزم إذن صالح لهذا الملف؛ سجّل الدخول أو اطلب الوصول ثم أدخل رمز الموافقة.")}if(!res.ok)throw Error("الخادم رفض الوصول إلى الملف (HTTP "+res.status+")");const data=await res.json();libraryMatrix=data.matrix||data[type]||data;libraryOrder=n;libraryType=type;libraryRankMap=type==="R"?libraryMatrix:(type==="A"?(data.R||libraryMatrix.map(row=>row.map(v=>Math.floor((v-1)/n)+1))):null);if(type==="Q"&&apiToken()){try{const rd=await apiCall("/files/"+n+"/R");libraryRankMap=rd.matrix||rd.R||rd}catch{libraryRankMap=null}}renderMatrix(libraryMatrix,$("libraryMatrix"),$("libraryColorMode").value,libraryRankMap);$("libraryFileStatus").textContent="تم التحميل";$("libraryNote").textContent="تم تحميل "+type+" للبعد "+n+" من الخادم المحمي."}catch(e){libraryMatrix=null;libraryRankMap=null;$("libraryFileStatus").textContent="البيانات غير متاحة";$("libraryMatrix").innerHTML='<div class="empty">'+e.message+'</div>';$("libraryNote").textContent="يتطلب تحميل الملف خادمًا متصلًا وإذنًا صالحًا."}}
@@ -161,7 +163,7 @@ $("downloadSvg").addEventListener("click",()=>runExport(async()=>{const x=select
 $("downloadPdf").addEventListener("click",()=>runExport(async()=>{const x=selectedExport();return exportPdf(x.matrix,x.name+".pdf",x.rankMap,x.mode)}));
 $("searchRankBtn").addEventListener("click",searchLibrary);$("rankSearch").addEventListener("keydown",e=>{if(e.key==="Enter")searchLibrary()});
 $("libraryColorMode").addEventListener("change",()=>{if(libraryMatrix)renderMatrix(libraryMatrix,$("libraryMatrix"),$("libraryColorMode").value,libraryRankMap)});
-$("libraryPng").addEventListener("click",()=>libraryMatrix&&exportPng(libraryMatrix,"AWFAQI-"+libraryType+"-n"+libraryOrder+".png",libraryRankMap,$("libraryColorMode").value));
+$("libraryPng").addEventListener("click",()=>libraryMatrix&&exportPng(libraryMatrix,"AWFAQI-"+libraryType+"-n"+libraryOrder+".png",libraryRankMap,$("libraryColorMode").value,"libraryDownloadArea"));
 $("libraryXlsx").addEventListener("click",()=>libraryMatrix&&exportXlsx({order:libraryOrder,[libraryType]:libraryMatrix},"AWFAQI-"+libraryType+"-n"+libraryOrder+".xlsx",libraryRankMap,$("libraryColorMode").value));
 $("menuToggle").addEventListener("click",()=>$("mainNav").classList.toggle("open"));document.querySelectorAll("#mainNav a").forEach(a=>a.addEventListener("click",()=>$("mainNav").classList.remove("open")));
 fetch("data/ranks.json").then(r=>{if(!r.ok)throw Error();return r.json()}).then(d=>{ranks=d.orders||d.ranks||[];$("rankCount").textContent=ranks.length||26}).catch(()=>{$("rankCount").textContent="26";ranks=fallbackOrders.map(order=>({order}))});
@@ -184,8 +186,8 @@ let latestComposition=null;
 $("composeBtn")?.addEventListener("click",async()=>{try{const outer={order:Number($("outerOrder").value),R:JSON.parse($("outerR").value),Q:JSON.parse($("outerQ").value)};const inner={order:Number($("innerOrder").value),R:JSON.parse($("innerR").value),Q:JSON.parse($("innerQ").value)};const d=await apiCall("/api/compose",{method:"POST",body:JSON.stringify({outer,inner})});latestComposition=d;$("compositionOutput").innerHTML='<div class="audit-line '+(d.passed_full_audit?"ok":"bad")+'">'+(d.passed_full_audit?"✓ نجح التركيب والتدقيق":"✕ فشل التدقيق بعد التركيب")+' — البُعد الناتج '+d.order+' × '+d.order+'</div>'+Object.entries(d.checks).map(([k,v])=>'<div class="audit-line '+(v?"ok":"bad")+'">'+(v?"✓":"✕")+' '+k+'</div>').join("");$("saveComposition").disabled=false}catch(e){latestComposition=null;$("saveComposition").disabled=true;$("compositionOutput").innerHTML='<div class="audit-line bad">'+e.message+'</div>'}});
 $("saveComposition")?.addEventListener("click",async()=>{if(!latestComposition)return;try{const d=await apiCall("/api/experiments",{method:"POST",body:JSON.stringify({kind:"composition",title:"تركيب "+latestComposition.composition.outer_order+" × "+latestComposition.composition.inner_order,payload:latestComposition,audit_passed:latestComposition.passed_full_audit})});lastSavedExperimentId=d.id;$("approveCandidateBtn").disabled=false;$("compositionOutput").insertAdjacentHTML("beforeend",'<div class="audit-line ok">تم حفظ التجربة '+d.id+'</div>')}catch(e){$("compositionOutput").insertAdjacentHTML("beforeend",'<div class="audit-line bad">'+e.message+'</div>')}});
 $("requestAccessBtn")?.addEventListener("click",async()=>{try{const d=await apiCall("/access/requests",{method:"POST",body:JSON.stringify({order:Number($("accessOrder").value),file_kind:$("accessKind").value,action:$("accessAction").value})});$("accessFeedback").textContent="تم إرسال الطلب. رقم الطلب: "+d.request_id}catch(e){$("accessFeedback").textContent=e.message}});
-$("librarySvg")?.addEventListener("click",()=>libraryMatrix&&exportSvg(libraryMatrix,"AWFAQI-"+libraryType+"-n"+libraryOrder+".svg",libraryRankMap,$("libraryColorMode").value));
-$("libraryPdf")?.addEventListener("click",()=>libraryMatrix&&exportPdf(libraryMatrix,"AWFAQI-"+libraryType+"-n"+libraryOrder+".pdf",libraryRankMap,$("libraryColorMode").value));
+$("librarySvg")?.addEventListener("click",()=>libraryMatrix&&exportSvg(libraryMatrix,"AWFAQI-"+libraryType+"-n"+libraryOrder+".svg",libraryRankMap,$("libraryColorMode").value,"libraryDownloadArea"));
+$("libraryPdf")?.addEventListener("click",()=>libraryMatrix&&exportPdf(libraryMatrix,"AWFAQI-"+libraryType+"-n"+libraryOrder+".pdf",libraryRankMap,$("libraryColorMode").value,"libraryDownloadArea"));
 $("adminAccessBtn")?.addEventListener("click",async()=>{try{const d=await apiCall("/admin/access/requests");$("adminAccessList").innerHTML=d.items.map(x=>'<div class="audit-line"><b>'+x.username+'</b> · '+x.order_n+'×'+x.order_n+' · '+x.file_kind+' · '+x.action+' · '+x.status+' <button class="btn btn-small btn-ghost" data-request="'+x.id+'" data-decision="approve">موافقة</button> <button class="btn btn-small btn-ghost" data-request="'+x.id+'" data-decision="deny">رفض</button></div>').join("")||"لا توجد طلبات";$("adminAccessList").querySelectorAll("button[data-request]").forEach(b=>b.addEventListener("click",async()=>{try{const validity=Number(prompt("مدة صلاحية الرمز بالساعات", "24")||24);const result=await apiCall("/admin/access/requests/"+b.dataset.request+"/decision",{method:"POST",body:JSON.stringify({decision:b.dataset.decision,validity_hours:validity})});if(result.one_time_code)alert("رمز الاستخدام الواحد (يظهر مرة واحدة):\n"+result.one_time_code);await $("adminAccessBtn").click()}catch(e){alert(e.message)}}))}catch(e){$("adminAccessList").textContent=e.message}});
 $("createUserBtn")?.addEventListener("click",async()=>{try{const d=await apiCall("/admin/users",{method:"POST",body:JSON.stringify({username:$("newUsername").value.trim(),password:$("newUserPassword").value,role:$("newUserRole").value})});$("userFeedback").textContent="تم إنشاء المستخدم "+d.username;$("newUserPassword").value=""}catch(e){$("userFeedback").textContent=e.message}});
 
