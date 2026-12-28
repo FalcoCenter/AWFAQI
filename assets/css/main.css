@@ -615,3 +615,114 @@ main#home > .section .about-content{
   animation:none!important;will-change:auto!important;
  }
 }
+
+
+/* AWFAQI quick links — compact orbit controls around the atomic core */
+.reference-hero>.quick-links{
+  bottom:8.5%!important;
+  width:min(1180px,92%)!important;
+  gap:clamp(8px,1.2vw,18px)!important;
+  align-items:center;
+}
+.reference-hero>.quick-links a{
+  position:relative;
+  isolation:isolate;
+  height:68px!important;
+  min-height:68px!important;
+  padding:5px 8px!important;
+  gap:1px!important;
+  overflow:visible;
+  border:1px solid rgba(112,166,255,.46)!important;
+  border-radius:18px!important;
+  background:linear-gradient(145deg,rgba(4,11,35,.78),rgba(3,8,25,.72))!important;
+  box-shadow:0 5px 18px rgba(0,0,0,.22),inset 0 0 12px rgba(99,137,255,.08)!important;
+  transition:transform .28s ease,border-color .28s ease,box-shadow .28s ease,background .28s ease!important;
+}
+.reference-hero>.quick-links a::before{
+  content:"";
+  position:absolute;
+  z-index:-1;
+  inset:-5px;
+  border:1px solid rgba(110,218,255,.85);
+  border-radius:50%;
+  opacity:0;
+  transform:scale(.72);
+  pointer-events:none;
+  transition:transform .38s cubic-bezier(.2,.75,.25,1),opacity .28s ease;
+}
+.reference-hero>.quick-links a::after{
+  content:"";
+  position:absolute;
+  z-index:-1;
+  inset:0;
+  border-radius:inherit;
+  background:radial-gradient(circle,rgba(93,203,255,.2),transparent 72%);
+  opacity:0;
+  transform:scale(.55);
+  pointer-events:none;
+  transition:transform .38s ease,opacity .28s ease;
+}
+.reference-hero>.quick-links .qicon-img{
+  width:clamp(25px,2.25vw,32px)!important;
+  height:clamp(25px,2.25vw,32px)!important;
+  margin:0 auto 1px!important;
+  filter:drop-shadow(0 0 6px rgba(124,170,255,.5));
+  animation:none!important;
+  transition:transform .3s ease,filter .3s ease;
+}
+.reference-hero>.quick-links strong{
+  font-size:clamp(10px,.88vw,13px)!important;
+  line-height:1.2;
+}
+.reference-hero>.quick-links small{display:none!important}
+.reference-hero>.quick-links a:hover::before,
+.reference-hero>.quick-links a:focus::before{
+  opacity:1;
+  transform:scale(1);
+}
+.reference-hero>.quick-links a:hover::after,
+.reference-hero>.quick-links a:focus::after{
+  opacity:1;
+  transform:scale(1);
+}
+.reference-hero>.quick-links a:hover{
+  transform:translateY(-3px)!important;
+  border-color:rgba(151,230,255,.95)!important;
+  box-shadow:0 0 15px rgba(91,185,255,.3),inset 0 0 16px rgba(99,137,255,.13)!important;
+}
+.reference-hero>.quick-links a:focus{
+  transform:translateY(-5px) scale(1.07)!important;
+  border-color:#b5eaff!important;
+  box-shadow:0 0 18px rgba(91,185,255,.42),inset 0 0 16px rgba(99,137,255,.16)!important;
+  outline:none;
+}
+.reference-hero>.quick-links a:focus .qicon-img{
+  transform:scale(1.16);
+  filter:drop-shadow(0 0 10px currentColor);
+}
+@media(max-width:650px){
+  .reference-hero>.quick-links{
+    bottom:88px!important;
+    width:96%!important;
+    grid-template-columns:repeat(5,minmax(0,1fr))!important;
+    gap:5px!important;
+  }
+  .reference-hero>.quick-links a{
+    height:58px!important;
+    min-height:58px!important;
+    padding:4px 2px!important;
+    border-radius:13px!important;
+  }
+  .reference-hero>.quick-links a:last-child{grid-column:auto!important;height:58px!important}
+  .reference-hero>.quick-links .qicon-img{
+    width:23px!important;
+    height:23px!important;
+  }
+  .reference-hero>.quick-links strong{font-size:9px!important}
+}
+@media(prefers-reduced-motion:reduce){
+  .reference-hero>.quick-links a,
+  .reference-hero>.quick-links a::before,
+  .reference-hero>.quick-links a::after,
+  .reference-hero>.quick-links .qicon-img{transition:none!important}
+}
