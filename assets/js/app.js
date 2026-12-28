@@ -39,15 +39,30 @@ function bindMatrixUpload(kind){
  });
 }
 bindMatrixUpload("R");bindMatrixUpload("Q");
+const loadRepoBtn=$("loadRepositoryMatricesBtn");
+loadRepoBtn?.addEventListener("click",async()=>{
+ const n=Number($("orderInput").value);
+ if(!Number.isInteger(n)||n<2||n>1000){$("resultStatus").textContent="أدخل بُعدًا صحيحًا أولًا";$("resultStatus").className="status-chip fail";return;}
+ loadRepoBtn.disabled=true;loadRepoBtn.textContent="جارٍ تحميل R وQ…";
+ try{
+  await ensureRepositoryMatrices(n,true);
+  $("resultStatus").textContent="تم تحميل R وQ للرتبة "+n+" من المكتبة";
+  $("resultStatus").className="status-chip pass";
+ }catch(e){
+  $("resultStatus").textContent="تعذر تحميل المصفوفتين";
+  $("resultStatus").className="status-chip fail";
+  $("auditOutput").innerHTML='<div class="audit-line bad">'+e.message+'</div>';
+ }finally{loadRepoBtn.disabled=false;loadRepoBtn.textContent="تحميل R وQ من المكتبة ↓";}
+});
 ["rInput","qInput"].forEach(id=>$(id)?.addEventListener("input",()=>{const field=$(id);field.dataset.userEdited="true";delete field.dataset.repositoryLoadedRank;}));
 function isPermutation(a,n){return a.length===n&&new Set(a).size===n&&a.every(v=>Number.isInteger(v)&&v>=1&&v<=n)}
 function setExportEnabled(on){["downloadJson","downloadCsv","downloadXlsx","downloadPng","downloadSvg","downloadPdf"].forEach(id=>{const el=$(id);if(el)el.disabled=!on})}
-async function ensureRepositoryMatrices(n){
+async function ensureRepositoryMatrices(n,forceReload=false){
  async function ensure(kind){
   const id=kind.toLowerCase()+"Input",status=$(kind.toLowerCase()+"UploadStatus"),field=$(id);
   let current=null;
-  try{current=parseMatrix(id);if(current.length===n&&(field.dataset.userEdited==="true"||field.dataset.repositoryLoadedRank===String(n)))return current;}catch{}
-  if(field.dataset.userEdited==="true")throw Error("مصفوفة "+kind+" التي أدخلتها يدويًا لا تطابق البُعد "+n+"؛ راجعها أو ارفع ملفًا صحيحًا.");
+  try{current=parseMatrix(id);if(!forceReload&&current.length===n&&(field.dataset.userEdited==="true"||field.dataset.repositoryLoadedRank===String(n)))return current;}catch{}
+  if(!forceReload&&field.dataset.userEdited==="true")throw Error("مصفوفة "+kind+" التي أدخلتها يدويًا لا تطابق البُعد "+n+"؛ راجعها أو ارفع ملفًا صحيحًا.");
   const url="data/matrices/"+kind+"/"+kind+"_"+n+".json?v=20261228-auto-rq1";
   const response=await fetch(url,{cache:"no-store"});
   if(!response.ok)throw Error("لم يتم العثور على ملف "+kind+" للرتبة "+n+" في مكتبة المستودع (HTTP "+response.status+"). يمكنك استخدام رفع JSON يدويًا.");
