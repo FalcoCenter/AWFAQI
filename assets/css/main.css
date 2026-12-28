@@ -882,3 +882,10 @@ main#home > .section .about-content{
 @media(prefers-reduced-motion:reduce){
  .atomic-stage::after,.header-atomic-stage::after{animation:none!important;opacity:.78!important}
 }
+
+/* JSON matrix import controls */
+.matrix-import-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.matrix-import-head label{margin:0;flex:1;min-width:130px}
+.matrix-upload-status{flex-basis:100%;font-size:.76rem;color:var(--muted,#9aa6bd);overflow-wrap:anywhere}
+.matrix-upload-status.loaded{color:#65d6a2}
+.matrix-import-field textarea{width:100%}
