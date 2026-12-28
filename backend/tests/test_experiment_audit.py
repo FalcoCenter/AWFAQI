@@ -1,6 +1,10 @@
 import unittest
+import json
+import tempfile
+from pathlib import Path
+from unittest.mock import patch
 
-from app.main import audit_experiment_payload
+from app.main import audit_experiment_payload, repository_sources_match
 from app.engine import build_and_audit
 
 R4 = [[1,2,3,4],[3,4,1,2],[4,3,2,1],[2,1,4,3]]
@@ -26,6 +30,26 @@ class ExperimentAuditTests(unittest.TestCase):
 
     def test_generic_research_payload_cannot_be_approved_as_a_matrix(self):
         self.assertFalse(audit_experiment_payload("research", {"order": 4, "R": R4, "Q": Q4}))
+
+ 
+    def test_approval_source_gate_requires_exact_private_r_and_q_files(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            for kind, matrix in (("R", R4), ("Q", Q4)):
+                directory = root / kind
+                directory.mkdir()
+                (directory / "n4.json").write_text(
+                    json.dumps({"order": 4, "type": kind, "matrix": matrix}),
+                    encoding="utf-8",
+                )
+            with patch("app.main.MATRIX_ROOT", root):
+                self.assertTrue(repository_sources_match(4, R4, Q4))
+                self.assertFalse(repository_sources_match(4, R4, [[1,2,3,4]]))
+
+    def test_approval_source_gate_rejects_missing_private_files(self):
+        with tempfile.TemporaryDirectory() as folder:
+            with patch("app.main.MATRIX_ROOT", Path(folder)):
+                self.assertFalse(repository_sources_match(4, R4, Q4))
 
 
 if __name__ == "__main__":
