@@ -5,9 +5,10 @@ const initialGrid=document.getElementById("rankGrid");if(initialGrid){initialGri
 const fallbackOrders=[4,5,6,7,8,9,10,18,20,30,40,50,60,70,80,90,100,200,300,400,500,600,700,800,900,1000];
 function palette(n){return Array.from({length:n},(_,i)=>"hsl("+Math.round(i*360/n)+" 66% 72%)")}
 function rankColor(rank,n){return palette(n)[Math.max(0,Math.min(n-1,Number(rank)-1))]||"#cbd5e1"}
+function rankModeColor(rank,n,mode){if(mode==="bw")return "#FFFFFF";if(mode==="two")return Number(rank)%2===0?"#F5D58A":"#9CCBFF";return rankColor(rank,n)}
 function hslHex(hsl){const m=hsl.match(/[\d.]+/g).map(Number);const h=m[0]/360,s=m[1]/100,l=m[2]/100;const a=s*Math.min(l,1-l);const f=n=>{const k=(n+h*12)%12;const color=l-a*Math.max(-1,Math.min(k-3,9-k,1));return Math.round(255*color).toString(16).padStart(2,"0")};return (f(0)+f(8)+f(4)).toUpperCase()}
 function lines(m){const n=m.length;return [...m,...Array.from({length:n},(_,j)=>m.map(r=>r[j])),m.map((r,i)=>r[i]),m.map((r,i)=>r[n-1-i])]}
-function matrixTable(m,mode="color",rankMap=null){const n=m.length;const cells=m.flatMap((row,i)=>row.map((v,j)=>{const rank=rankMap?.[i]?.[j]??Math.ceil(v/n);const style=mode==="bw"?"background:#fff!important;color:#111!important;border:1px solid #111!important;":"background:"+rankColor(rank,n)+";color:#111;border:1px solid #222;";return '<div class="matrix-cell" role="gridcell" style="'+style+'">'+String(v)+'</div>'}));const cellMin=Math.max(32,String(n*n).length*8+12);return '<div class="matrix-grid" role="grid" aria-label="المصفوفة '+n+' في '+n+'" style="--matrix-order:'+n+';--matrix-cell-min:'+cellMin+'px">'+cells.join("")+'</div>'}
+function matrixTable(m,mode="color",rankMap=null){const n=m.length;const cells=m.flatMap((row,i)=>row.map((v,j)=>{const rank=rankMap?.[i]?.[j]??Math.ceil(v/n);const color=rankModeColor(rank,n,mode);const style="background:"+color+";color:#111;border:1px solid #222;";return '<div class="matrix-cell" role="gridcell" style="'+style+'">'+String(v)+'</div>'}));const cellMin=Math.max(32,String(n*n).length*8+12);return '<div class="matrix-grid" role="grid" aria-label="المصفوفة '+n+' في '+n+'" style="--matrix-order:'+n+';--matrix-cell-min:'+cellMin+'px">'+cells.join("")+'</div>'}
 function renderMatrix(m,target,mode="color",rankMap=null){if(!Array.isArray(m)||!m.length)throw Error("صيغة المصفوفة غير صحيحة.");target.innerHTML=matrixTable(m,mode,rankMap)}
 function parseMatrix(id){const value=JSON.parse($(id).value);if(!Array.isArray(value)||!value.length||value.some(row=>!Array.isArray(row)||row.length!==value.length))throw Error("يجب إدخال مصفوفة مربعة بصيغة JSON.");return value}
 function extractUploadedMatrix(data,kind){
@@ -104,7 +105,7 @@ async function exportXlsx(matrix,name,rankMap,mode,areaId="exportDownloadArea"){
  for(let r=0;r<n;r++)for(let c=0;c<n;c++){
   const cell=ws[XLSX.utils.encode_cell({r,c})];if(!cell)continue;
   const rank=rankMap?rankMap[r][c]:Math.ceil(matrix[r][c]/n);
-  const color=mode==="bw"?"FFFFFF":hslHex(rankColor(rank,n));
+  const color=rankModeColor(rank,n,mode).replace("#","").toUpperCase();
   cell.s={fill:{patternType:"solid",fgColor:{rgb:color}},font:{color:{rgb:"111111"},bold:true},alignment:{horizontal:"center",vertical:"center"},border:{top:{style:"thin",color:{rgb:"333333"}},bottom:{style:"thin",color:{rgb:"333333"}},left:{style:"thin",color:{rgb:"333333"}},right:{style:"thin",color:{rgb:"333333"}}}};
  }
  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"Matrix");
@@ -119,7 +120,7 @@ async function exportPng(matrix,name,rankMap,mode,areaId="exportDownloadArea"){
  ctx.textAlign="center";ctx.textBaseline="middle";ctx.font="600 "+Math.max(10,Math.min(24,cell*.34))+"px Arial";
  matrix.forEach((row,r)=>row.forEach((v,c)=>{
   const x=pad+c*cell,y=pad+r*cell,rank=rankMap?rankMap[r][c]:Math.ceil(v/n);
-  ctx.fillStyle=mode==="bw"?"#fff":rankColor(rank,n);ctx.fillRect(x,y,cell,cell);
+  ctx.fillStyle=rankModeColor(rank,n,mode);ctx.fillRect(x,y,cell,cell);
   ctx.strokeStyle="#111";ctx.lineWidth=mode==="bw"?1.5:1;ctx.strokeRect(x,y,cell,cell);
   ctx.fillStyle="#111";ctx.fillText(String(v),x+cell/2,y+cell/2);
  }));
@@ -130,7 +131,7 @@ async function exportSvg(matrix,name,rankMap,mode,areaId="exportDownloadArea"){
  const parts=['<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'">','<rect width="100%" height="100%" fill="#fff"/>'];
  matrix.forEach((row,r)=>row.forEach((v,c)=>{
   const x=pad+c*cell,y=pad+r*cell,rank=rankMap?rankMap[r][c]:Math.ceil(v/n);
-  const fill=mode==="bw"?"#fff":rankColor(rank,n);
+  const fill=rankModeColor(rank,n,mode);
   parts.push('<rect x="'+x+'" y="'+y+'" width="'+cell+'" height="'+cell+'" fill="'+fill+'" stroke="#111" stroke-width="1.5"/>');
   parts.push('<text x="'+(x+cell/2)+'" y="'+(y+cell/2)+'" dominant-baseline="middle" text-anchor="middle" font-family="Arial,sans-serif" font-size="22" font-weight="600" fill="#111">'+v+'</text>');
  }));
@@ -143,7 +144,7 @@ async function exportPdf(matrix,name,rankMap,mode,areaId="exportDownloadArea"){
  doc.setLineWidth(mode==="bw"?0.8:0.35);doc.setFont("helvetica","normal");
  matrix.forEach((row,r)=>row.forEach((v,c)=>{
   const x=pad+c*cell,y=pad+r*cell,rank=rankMap?rankMap[r][c]:Math.ceil(v/n);
-  if(mode==="bw")doc.setFillColor(255,255,255);else{const hex=hslHex(rankColor(rank,n));doc.setFillColor(parseInt(hex.slice(0,2),16),parseInt(hex.slice(2,4),16),parseInt(hex.slice(4,6),16))}
+  const hex=rankModeColor(rank,n,mode).replace("#","");doc.setFillColor(parseInt(hex.slice(0,2),16),parseInt(hex.slice(2,4),16),parseInt(hex.slice(4,6),16));
   doc.setDrawColor(25,25,25);doc.rect(x,y,cell,cell,"FD");
   doc.setTextColor(17,17,17);doc.setFontSize(Math.max(3,Math.min(18,cell*.36)));doc.text(String(v),x+cell/2,y+cell/2,{align:"center",baseline:"middle"});
  }));
