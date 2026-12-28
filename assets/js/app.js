@@ -13,7 +13,7 @@ function extractUploadedMatrix(data,kind){
  const matrix=Array.isArray(data)?data:(data?.matrix||data?.[kind]||data?.data);
  if(!Array.isArray(matrix)||!matrix.length||matrix.some(row=>!Array.isArray(row)||row.length!==matrix.length))throw Error("ملف JSON يجب أن يحتوي مصفوفة مربعة في الحقل matrix أو "+kind+".");
  const n=matrix.length;
- if(matrix.some(row=>row.some(v=>!Number.isInteger(v)))throw Error("يجب أن تحتوي المصفوفة على أعداد صحيحة فقط.");
+ if(matrix.some(row=>row.some(v=>!Number.isInteger(v))))throw Error("يجب أن تحتوي المصفوفة على أعداد صحيحة فقط.");
  if(data&&!Array.isArray(data)&&data.rank!==undefined&&Number(data.rank)!==n)throw Error("بُعد المصفوفة لا يطابق قيمة rank داخل الملف.");
  if(data&&!Array.isArray(data)&&data.section&&String(data.section).toUpperCase()!==kind)throw Error("هذا الملف مخصص للقسم "+data.section+" وليس "+kind+".");
  if(data&&!Array.isArray(data)&&Array.isArray(data.size)&&(Number(data.size[0])!==n||Number(data.size[1])!==n))throw Error("بيانات size داخل الملف لا تطابق أبعاد المصفوفة.");
