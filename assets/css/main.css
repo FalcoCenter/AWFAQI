@@ -473,3 +473,34 @@ main#home > .section .about-content{
 @media(prefers-reduced-motion:reduce){
  .atomic-core,.energy-halo,.energy-orbit,.core-pulse{animation:none!important}
 }
+
+
+/* Header center logo: reuse the animated AWFAQI atomic core */
+.center-galaxy-logo{
+ position:relative!important;display:grid!important;place-items:center!important;
+ overflow:visible!important;background:radial-gradient(circle,#07152c 0%,#03091b 72%)!important;
+ border-color:#f2d28a!important;
+}
+.header-atomic-stage{
+ position:relative;display:grid;place-items:center;width:100%;height:100%;
+ overflow:hidden;border-radius:50%;isolation:isolate;
+ background:radial-gradient(circle,rgba(25,119,165,.24),rgba(4,11,31,.2) 68%,transparent 100%);
+}
+.header-atomic-stage .atomic-core{
+ width:63%;height:63%;z-index:3;
+}
+.header-atomic-stage .energy-halo{width:72%;height:72%;filter:blur(7px)}
+.header-atomic-stage .energy-orbit{z-index:4;border-width:1.2px}
+.header-atomic-stage .orbit-gold-a{width:92%;height:34%;margin:-17% 0 0 -46%}
+.header-atomic-stage .orbit-cyan-a{width:37%;height:92%;margin:-46% 0 0 -18.5%}
+.header-atomic-stage .orbit-gold-b{width:86%;height:40%;margin:-20% 0 0 -43%}
+.header-atomic-stage .orbit-cyan-b{width:88%;height:37%;margin:-18.5% 0 0 -44%}
+.header-atomic-stage .core-pulse{width:69%;height:69%}
+@media(max-width:900px){
+ .header-atomic-stage .atomic-core{width:62%;height:62%}
+}
+@media(max-width:650px){
+ .center-galaxy-logo{overflow:visible!important}
+ .header-atomic-stage{overflow:hidden}
+ .header-atomic-stage .atomic-core{width:63%;height:63%}
+}
