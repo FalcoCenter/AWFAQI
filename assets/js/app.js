@@ -189,7 +189,7 @@ $("downloadPdf").addEventListener("click",()=>runExport(async()=>{const x=select
 $("searchRankBtn").addEventListener("click",searchLibrary);$("rankSearch").addEventListener("keydown",e=>{if(e.key==="Enter")searchLibrary()});
 $("libraryColorMode").addEventListener("change",()=>{if(libraryMatrix)renderMatrix(libraryMatrix,$("libraryMatrix"),$("libraryColorMode").value,libraryRankMap)});
 $("libraryJson").addEventListener("click",()=>libraryMatrix&&downloadBlob(new Blob([JSON.stringify({order:libraryOrder,section:libraryType,matrix:libraryMatrix},null,2)],{type:"application/json;charset=utf-8"}),"AWFAQI-"+libraryType+"-n"+libraryOrder+".json","libraryDownloadArea"));
-$("libraryCsv").addEventListener("click",()=>libraryMatrix&&download("AWFAQI-"+libraryType+"-n"+libraryOrder+".csv",libraryMatrix.map(r=>r.join(",")).join("\\r\\n"),"text/csv;charset=utf-8","libraryDownloadArea"));
+$("libraryCsv").addEventListener("click",()=>libraryMatrix&&download("AWFAQI-"+libraryType+"-n"+libraryOrder+".csv",libraryMatrix.map(r=>r.join(",")).join("\r\n"),"text/csv;charset=utf-8","libraryDownloadArea"));
 $("libraryPng").addEventListener("click",()=>libraryMatrix&&exportPng(libraryMatrix,"AWFAQI-"+libraryType+"-n"+libraryOrder+".png",libraryRankMap,$("libraryColorMode").value,"libraryDownloadArea"));
 $("libraryXlsx").addEventListener("click",()=>libraryMatrix&&exportXlsx(libraryMatrix,"AWFAQI-"+libraryType+"-n"+libraryOrder+".xlsx",libraryRankMap,$("libraryColorMode").value,"libraryDownloadArea"));
 $("menuToggle").addEventListener("click",()=>$("mainNav").classList.toggle("open"));document.querySelectorAll("#mainNav a").forEach(a=>a.addEventListener("click",()=>$("mainNav").classList.remove("open")));
