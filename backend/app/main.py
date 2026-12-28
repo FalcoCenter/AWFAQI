@@ -180,14 +180,35 @@ def compose(request: ComposeRequest, user=Depends(current_user)):
     except ValueError as exc:
         raise HTTPException(422, str(exc)) from exc
 
+def audit_experiment_payload(kind: str, payload: dict[str, Any]) -> bool:
+    """Recompute candidate validity on the server; never trust a browser-supplied audit flag."""
+    if kind not in ("build", "composition"):
+        return False
+    try:
+        order = payload.get("order")
+        R = payload.get("R")
+        Q = payload.get("Q")
+        if type(order) is not int:
+            return False
+        result = build_and_audit(order, R, Q)
+        supplied_a = payload.get("A")
+        if supplied_a is not None and supplied_a != result["A"]:
+            return False
+        return bool(result["passed_full_audit"])
+    except (TypeError, ValueError):
+        return False
+
+
 @app.post("/api/experiments", status_code=201)
 def save_experiment(request: ExperimentRequest, user=Depends(current_user)):
+    # audit_passed in the request is informational only; the server derives its own result.
+    server_audit_passed = audit_experiment_payload(request.kind, request.payload)
     eid = secrets.token_urlsafe(16)
     with db() as c:
         c.execute("INSERT INTO experiments(id,user_id,kind,title,payload,audit_passed,created_at) VALUES(?,?,?,?,?,?,?)",
-                  (eid,user["id"],request.kind,request.title,json.dumps(request.payload,ensure_ascii=False),int(request.audit_passed),int(time.time())))
-    log_action(user["id"], "experiment_saved", eid, {"kind":request.kind})
-    return {"id":eid,"saved":True,"audit_passed":request.audit_passed}
+                  (eid,user["id"],request.kind,request.title,json.dumps(request.payload,ensure_ascii=False),int(server_audit_passed),int(time.time())))
+    log_action(user["id"], "experiment_saved", eid, {"kind":request.kind,"audit_passed":server_audit_passed})
+    return {"id":eid,"saved":True,"audit_passed":server_audit_passed}
 
 @app.get("/api/experiments")
 def list_experiments(user=Depends(current_user)):
@@ -201,16 +222,18 @@ def list_experiments(user=Depends(current_user)):
 @app.post("/admin/experiments/{experiment_id}/decision")
 def decide_experiment(experiment_id: str, request: ExperimentDecision, user=Depends(require_roles("owner"))):
     with db() as c:
-        row = c.execute("SELECT id,audit_passed,approval_status FROM experiments WHERE id=?", (experiment_id,)).fetchone()
+        row = c.execute("SELECT id,kind,payload,approval_status FROM experiments WHERE id=?", (experiment_id,)).fetchone()
         if not row:
             raise HTTPException(404, "Experiment not found")
-        if request.decision == "approve" and not row["audit_passed"]:
-            raise HTTPException(409, "A candidate must pass the full mathematical audit before approval")
+        payload = json.loads(row["payload"])
+        server_audit_passed = audit_experiment_payload(row["kind"], payload)
+        if request.decision == "approve" and not server_audit_passed:
+            raise HTTPException(409, "The stored candidate does not pass a fresh server-side mathematical audit")
         status = "approved" if request.decision == "approve" else "rejected"
-        c.execute("UPDATE experiments SET approval_status=?,approved_by=?,approved_at=? WHERE id=?",
-                  (status,user["id"] if status=="approved" else None,int(time.time()) if status=="approved" else None,experiment_id))
-    log_action(user["id"], "experiment_"+status, experiment_id, {"note":request.note})
-    return {"id":experiment_id,"approval_status":status}
+        c.execute("UPDATE experiments SET audit_passed=?,approval_status=?,approved_by=?,approved_at=? WHERE id=?",
+                  (int(server_audit_passed),status,user["id"] if status=="approved" else None,int(time.time()) if status=="approved" else None,experiment_id))
+    log_action(user["id"], "experiment_"+status, experiment_id, {"note":request.note,"fresh_audit_passed":server_audit_passed})
+    return {"id":experiment_id,"approval_status":status,"audit_passed":server_audit_passed}
 
 @app.get("/admin/experiments")
 def admin_experiments(user=Depends(require_roles("owner"))):
