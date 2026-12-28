@@ -768,3 +768,82 @@ main#home > .section .about-content{
   .reference-solar .planet-track-two{width:92%;height:59%}
   .reference-solar .planet-track-three{width:120%;height:34%}
 }
+
+
+/* VISIBILITY FIX — make the home-core planets and nearby stars unmistakable */
+.reference-hero>.reference-solar{overflow:visible!important}
+.reference-solar .atomic-stage{
+  overflow:visible!important;
+  isolation:isolate;
+}
+.reference-solar .atomic-stage::after{
+  z-index:2!important;
+  inset:-7%!important;
+  opacity:.92!important;
+  background-image:
+    radial-gradient(2px 2px at 9% 25%,#fff 98%,transparent 100%),
+    radial-gradient(1.5px 1.5px at 18% 74%,#c8efff 98%,transparent 100%),
+    radial-gradient(2px 2px at 28% 12%,#ffe4ad 98%,transparent 100%),
+    radial-gradient(1.5px 1.5px at 39% 88%,#fff 98%,transparent 100%),
+    radial-gradient(2px 2px at 61% 9%,#d9f5ff 98%,transparent 100%),
+    radial-gradient(1.5px 1.5px at 73% 81%,#fff 98%,transparent 100%),
+    radial-gradient(2px 2px at 88% 29%,#ffe1a4 98%,transparent 100%),
+    radial-gradient(1.5px 1.5px at 94% 65%,#c7eaff 98%,transparent 100%),
+    radial-gradient(1px 1px at 7% 55%,#fff 98%,transparent 100%),
+    radial-gradient(1px 1px at 51% 96%,#fff 98%,transparent 100%);
+  animation:core-star-twinkle 3.8s ease-in-out infinite alternate;
+}
+@keyframes core-star-twinkle{
+  0%{opacity:.42;filter:drop-shadow(0 0 1px #8edfff)}
+  100%{opacity:1;filter:drop-shadow(0 0 5px #bceeff)}
+}
+.reference-solar .planet-track{
+  z-index:7!important;
+  border-width:1.5px!important;
+  border-color:rgba(126,218,255,.62)!important;
+  box-shadow:0 0 7px rgba(89,202,255,.24),inset 0 0 7px rgba(89,202,255,.12);
+}
+.reference-solar .planet-track-one{
+  width:116%!important;height:48%!important;
+  border-color:rgba(255,211,137,.78)!important;
+  box-shadow:0 0 10px rgba(255,203,123,.35),inset 0 0 8px rgba(255,203,123,.16);
+}
+.reference-solar .planet-track-two{
+  width:98%!important;height:66%!important;
+  border-color:rgba(99,224,255,.7)!important;
+}
+.reference-solar .planet-track-three{
+  width:126%!important;height:38%!important;
+  border-color:rgba(194,166,255,.66)!important;
+}
+.reference-solar .planet-track i{
+  width:clamp(10px,1.35vw,16px)!important;
+  height:clamp(10px,1.35vw,16px)!important;
+  z-index:8;
+  box-shadow:0 0 9px currentColor,0 0 19px rgba(108,208,255,.72),0 0 30px rgba(108,208,255,.35)!important;
+}
+.reference-solar .planet-track-one i{
+  background:radial-gradient(circle at 30% 25%,#fff 0 9%,#ffe8b2 20%,#f0a34f 55%,#70412e 100%)!important;
+  box-shadow:0 0 10px #ffe0a2,0 0 22px #f6b75d,0 0 34px #f6b75d88!important;
+}
+.reference-solar .planet-track-two i{
+  width:clamp(9px,1.1vw,13px)!important;height:clamp(9px,1.1vw,13px)!important;
+  background:radial-gradient(circle at 30% 25%,#fff 0 10%,#baf4ff 23%,#35b9ef 62%,#17416e 100%)!important;
+  box-shadow:0 0 10px #8beaff,0 0 24px #38bfff!important;
+}
+.reference-solar .planet-track-three i{
+  width:clamp(8px,1vw,12px)!important;height:clamp(8px,1vw,12px)!important;
+  background:radial-gradient(circle at 30% 25%,#fff 0 10%,#e0d1ff 24%,#9275e8 62%,#3c326f 100%)!important;
+  box-shadow:0 0 10px #d2baff,0 0 23px #9b7cff!important;
+}
+@media(max-width:650px){
+  .reference-solar .atomic-stage{width:min(96vw,450px)!important;height:min(96vw,450px)!important}
+  .reference-solar .planet-track-one{width:112%!important;height:46%!important}
+  .reference-solar .planet-track-two{width:96%!important;height:63%!important}
+  .reference-solar .planet-track-three{width:122%!important;height:36%!important}
+  .reference-solar .planet-track i{width:10px!important;height:10px!important}
+}
+@media(prefers-reduced-motion:reduce){
+  .reference-solar .atomic-stage::after{animation:none!important;opacity:.85!important}
+  .reference-solar .planet-track{animation:none!important}
+}
