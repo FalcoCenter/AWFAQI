@@ -1,0 +1,7 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "awfaqi-python-engine-test",
+  "main": "src/main.py",
+  "compatibility_date": "2026-12-31",
+  "compatibility_flags": ["python_workers"]
+}
